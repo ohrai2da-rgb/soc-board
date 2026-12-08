@@ -30,32 +30,17 @@
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
 
-  /* 캐릭터 위치 (room-new.webp 1558×430 기준 픽셀 → %) */
-  const W = 1558, H = 430;
+  /* 캐릭터 위치 (room-v2.webp 1671×461 기준 픽셀 → %) */
+  const W = 1671, H = 461;
   const CHARS = [
-    { key: 'game', name: '게임', ids: [4], box: [225, 60, 455, 238], badge: [425, 64], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', name: '메신저', ids: [2], box: [455, 92, 640, 250], badge: [632, 95], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
-    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1075, 60, 1300, 240], badge: [1290, 66], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', name: '개발', ids: [0, 1], box: [200, 242, 505, 428], badge: [424, 246], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
-    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1095, 242, 1395, 428], badge: [1388, 248], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [640, 30, 950, 335], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'game', name: '게임', ids: [4], box: [235, 30, 474, 250], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', name: '메신저', ids: [2], box: [478, 52, 672, 252], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1155, 30, 1392, 250], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', name: '개발', ids: [0, 1], box: [205, 252, 532, 456], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1155, 252, 1482, 456], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [700, 4, 1066, 356], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
-  /* 그림 속 이름표 위에 선명한 글자 이름표를 정확히 겹쳐 그린다 (그림 글자가 흐릿해서) */
-  const ICON = {
-    game: '<rect x="2" y="7" width="20" height="11" rx="5.5" fill="currentColor" stroke="none"/><path d="M7 10.5v4M5 12.5h4" stroke="#06203f" stroke-width="1.8"/><circle cx="15.5" cy="11.2" r="1.1" fill="#06203f" stroke="none"/><circle cx="17.8" cy="13.6" r="1.1" fill="#06203f" stroke="none"/>',
-    msg: '<path d="M4 6h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle cx="8" cy="11.5" r="1.2" fill="#06203f" stroke="none"/><circle cx="12" cy="11.5" r="1.2" fill="#06203f" stroke="none"/><circle cx="16" cy="11.5" r="1.2" fill="#06203f" stroke="none"/>',
-    cloud: '<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.5 4.3 4.3 0 0 0 7 18z"/>',
-    dev: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
-    sec: '<circle cx="11" cy="12" r="9"/><path d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path d="M37 3l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M37 9v6M34 12h6"/>'
-  };
-  const LABELS = [
-    { key: 'game', text: '게임', box: [253, 67, 427, 119] },
-    { key: 'msg', text: '메신저', box: [468, 95, 632, 143] },
-    { key: 'cloud', text: '클라우드', box: [1105, 67, 1293, 118] },
-    { key: 'dev', text: '개발', box: [238, 248, 425, 300] },
-    { key: 'sec', text: '인터넷·보안', box: [1140, 251, 1385, 301] }
-  ];
   const badges = {};
   for (const c of CHARS) {
     const [x1, y1, x2, y2] = c.box;
@@ -65,15 +50,6 @@
     b.dataset.key = c.key;
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
-  }
-  for (const l of LABELS) {
-    const [x1, y1, x2, y2] = l.box;
-    const tag = el('div', { class: 'tagl tag-' + l.key, 'aria-hidden': 'true' });
-    tag.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24">' + ICON[l.key] + '</svg>';
-    tag.append(el('span', { text: l.text }));
-    const k = 1, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, hw = (x2 - x1) * k / 2, hh = (y2 - y1) * k / 2;
-    Object.assign(tag.style, { left: pct(cx - hw, W), top: pct(cy - hh, H), width: pct(hw * 2, W), height: pct(hh * 2, H) });
-    $('spots').before(tag);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
   function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
