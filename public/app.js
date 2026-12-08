@@ -58,7 +58,7 @@
   }
   /* 그림 속 이름표 글자가 깨져 보여서, 흰 말풍선 안쪽에 같은 모양의 선명한 글자를 겹친다 */
   const LBL_ICON = {
-    game: '<path fill="#1e2a6e" d="M6.5 7h11a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1L14.6 15H9.4l-2.3 2.8a2.6 2.6 0 0 1-4.4-1l-1-3.4A5 5 0 0 1 6.5 7z"/><path stroke="#ffd34d" stroke-width="1.6" stroke-linecap="round" d="M7 10v3.6M5.2 11.8h3.6"/><circle cx="16" cy="10.6" r="1.1" fill="#ff6fa8"/><circle cx="18" cy="12.8" r="1.1" fill="#6fe3ff"/>',
+    game: '<path fill="#1f2b73" d="M7.2 6h9.6C19.9 6 22 8.6 22 11.7c0 1.2-.3 2.3-.7 3.3l-.8 1.9c-.7 1.6-2.7 2-3.9.8L14.9 16H9.1l-1.7 1.7c-1.2 1.2-3.2.8-3.9-.8l-.8-1.9C2.3 14 2 12.9 2 11.7 2 8.6 4.1 6 7.2 6z"/><rect x="5.6" y="10.3" width="4.2" height="1.4" rx=".5" fill="#fff"/><rect x="7" y="8.9" width="1.4" height="4.2" rx=".5" fill="#fff"/><circle cx="15.6" cy="10.2" r="1.15" fill="#ffd34d"/><circle cx="17.9" cy="12.2" r="1.15" fill="#ff6fa8"/><circle cx="15.6" cy="12.9" r="1.15" fill="#6fe3ff"/>',
     msg: '<path fill="#2f7de1" d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4.5 3.5V17H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/>',
     cloud: '<path fill="#4cc3f2" d="M7 19h10.5a4.5 4.5 0 0 0 .7-8.95A6.5 6.5 0 0 0 5.7 9.2 4.9 4.9 0 0 0 7 19z"/>',
     dev: '<path fill="none" stroke="#2b6fe0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
