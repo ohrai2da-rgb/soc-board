@@ -36,8 +36,8 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .opcard{flex-direction:row;justify-content:space-between;align-items:center;gap:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*10) calc(var(--u)*8) calc(var(--u)*14)}
 .opcard>div{min-width:0}.opcard .kh{font-size:calc(var(--u)*17)}
 .opcard>div{display:flex;flex-direction:column;align-items:flex-start}
-.refresh{flex:none;display:flex;align-items:center;gap:calc(var(--u)*4);border:calc(var(--u)*2.5) solid #7cecff;border-radius:calc(var(--u)*10);background:#082553;padding:calc(var(--u)*6) calc(var(--u)*8);font-size:calc(var(--u)*15);font-weight:900;box-shadow:0 0 calc(var(--u)*6) #3ad6ff;white-space:nowrap}
-.refresh svg{width:calc(var(--u)*17);height:calc(var(--u)*17);stroke-width:2.6}
+.refresh{flex:none;display:flex;align-items:center;gap:calc(var(--u)*3);border:calc(var(--u)*2) solid #7cecff;border-radius:calc(var(--u)*8);background:#082553;padding:calc(var(--u)*4) calc(var(--u)*6);font-size:calc(var(--u)*12.5);font-weight:900;box-shadow:0 0 calc(var(--u)*4) #3ad6ff;white-space:nowrap}
+.refresh svg{width:calc(var(--u)*13);height:calc(var(--u)*13);stroke-width:2.6}
 .refresh:hover{background:#0e3b7a}
 .refresh[aria-busy=true] svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -46,8 +46,8 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .kpi{display:grid;grid-template-rows:calc(var(--u)*26) calc(var(--u)*32);align-content:center;justify-items:center;row-gap:calc(var(--u)*6)}
 .kpi .kh{font-size:calc(var(--u)*18);height:calc(var(--u)*26)}
 .kpi .kh .ic{width:calc(var(--u)*24);height:calc(var(--u)*24)}
-.kpi .kv,.kpi .kv.mid,.kpi .kv.small{margin:0;height:calc(var(--u)*32);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*24);font-weight:900;line-height:1}
-.kpi .kv .unit{font-size:.7em;margin-left:calc(var(--u)*3);align-self:flex-end;padding-bottom:calc(var(--u)*3)}
+.kpi .kv,.kpi .kv.mid,.kpi .kv.small{margin:0;height:calc(var(--u)*32);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*18);font-weight:800;line-height:1}
+.kpi .kv .unit{font-size:1em;margin-left:calc(var(--u)*4)}
 .opcard{display:flex}
 .opcard>div{display:grid;grid-template-rows:calc(var(--u)*26) calc(var(--u)*32);row-gap:calc(var(--u)*6);justify-items:center;flex:1}
 .opcard .kh{font-size:calc(var(--u)*18)}

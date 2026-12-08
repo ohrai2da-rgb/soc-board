@@ -84,8 +84,9 @@
     const n = (s) => svc.filter((x) => x.state === s).length;
     const good = n('good'), warn = n('warn'), bad = n('bad'), unk = 5 - good - warn - bad;
     $('kUnknown').textContent = unk;
-    $('kBad').textContent = unk === 5 ? '—' : bad;
-    $('kRisk').textContent = unk === 5 ? '—' : warn + bad;
+    const withUnit = (n) => (unk === 5 ? ['—'] : [String(n), el('span', { class: 'unit', text: '건' })]);
+    $('kBad').replaceChildren(...withUnit(bad));
+    $('kRisk').replaceChildren(...withUnit(warn + bad));
     $('kAvail').textContent = unk === 5 ? '—' : Math.round(good / 5 * 100) + '%';
     $('kSvc').textContent = '정상 ' + good + ' / 주의 ' + (warn + bad);
     paintBadges();
