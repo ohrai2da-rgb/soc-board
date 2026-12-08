@@ -33,12 +33,12 @@
   /* 캐릭터 위치 (room-v3.webp 1774×529 기준 픽셀 → %) */
   const W = 1774, H = 529;
   const CHARS = [
-    { key: 'game', name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
-    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
-    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 23, 1094, 355], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'game', cut: [330, 90, 566, 281], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', cut: [555, 108, 766, 297], name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', cut: [1175, 90, 1430, 279], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', cut: [265, 295, 595, 505], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', cut: [1180, 295, 1502, 507], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'chief', cut: [780, 140, 1010, 365], name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 23, 1094, 355], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
@@ -47,17 +47,37 @@
     const b = el('button', { type: 'button', class: 'spot', 'aria-label': c.name + ' 담당자 — 상태 자세히 보기', title: c.name + ' 관제', onclick: () => openChar(c) },
       el('span', { class: 'sr', text: c.name }));
     Object.assign(b.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
-    // 마우스를 올리면 그 자리 그림만 밝게 빛나도록, 같은 그림을 같은 위치로 겹쳐 둔다
-    const bw = x2 - x1, bh = y2 - y1;
-    const glow = el('span', { class: 'glow', 'aria-hidden': 'true' });
-    Object.assign(glow.style, {
-      backgroundSize: (W / bw * 100) + '% ' + (H / bh * 100) + '%',
-      backgroundPosition: (x1 / (W - bw) * 100) + '% ' + (y1 / (H - bh) * 100) + '%'
-    });
-    b.append(glow);
+    // 마우스를 올리면 캐릭터 윤곽을 따라 네온이 반짝이도록, 캐릭터만 오려 낸 그림을 같은 자리에 겹쳐 둔다
+    const bw = x2 - x1, bh = y2 - y1, [cx1, cy1, cx2, cy2] = c.cut;
+    const cut = el('img', { class: 'cut', src: '/cut/' + c.key + '.webp', alt: '', 'aria-hidden': 'true', draggable: 'false' });
+    Object.assign(cut.style, { left: ((cx1 - x1) / bw * 100) + '%', top: ((cy1 - y1) / bh * 100) + '%', width: ((cx2 - cx1) / bw * 100) + '%', height: ((cy2 - cy1) / bh * 100) + '%' });
+    b.append(cut);
     b.dataset.key = c.key;
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
+  }
+  /* 그림 속 이름표 글자가 깨져 보여서, 흰 말풍선 안쪽에 같은 모양의 선명한 글자를 겹친다 */
+  const LBL_ICON = {
+    game: '<path fill="#1e2a6e" d="M6.5 7h11a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1L14.6 15H9.4l-2.3 2.8a2.6 2.6 0 0 1-4.4-1l-1-3.4A5 5 0 0 1 6.5 7z"/><path stroke="#ffd34d" stroke-width="1.6" stroke-linecap="round" d="M7 10v3.6M5.2 11.8h3.6"/><circle cx="16" cy="10.6" r="1.1" fill="#ff6fa8"/><circle cx="18" cy="12.8" r="1.1" fill="#6fe3ff"/>',
+    msg: '<path fill="#2f7de1" d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4.5 3.5V17H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/>',
+    cloud: '<path fill="#4cc3f2" d="M7 19h10.5a4.5 4.5 0 0 0 .7-8.95A6.5 6.5 0 0 0 5.7 9.2 4.9 4.9 0 0 0 7 19z"/>',
+    dev: '<path fill="none" stroke="#2b6fe0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
+  };
+  const LBLS = [
+    { key: 'game', text: '게임', box: [344, 59, 473, 103] },
+    { key: 'msg', text: '메신저', box: [577, 73, 705, 118] },
+    { key: 'cloud', text: '클라우드', box: [1270, 59, 1418, 104] },
+    { key: 'dev', text: '개발', box: [310, 268, 446, 312] },
+    { key: 'sec', text: '인터넷·보안', box: [1279, 268, 1478, 312] }
+  ];
+  for (const l of LBLS) {
+    const [x1, y1, x2, y2] = l.box;
+    const n = el('div', { class: 'lbl', 'aria-hidden': 'true' });
+    n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
+    n.append(el('span', { text: l.text }));
+    Object.assign(n.style, { left: pct(x1 + 3, W), top: pct(y1 + 3, H), width: pct(x2 - x1 - 6, W), height: pct(y2 - y1 - 6, H) });
+    $('spots').before(n);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
   function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
