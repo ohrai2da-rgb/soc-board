@@ -70,14 +70,13 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .lbl span{display:block;line-height:1;text-box:trim-both cap alphabetic}
 .lbl svg{width:1.75cqw;height:1.75cqw;flex:none}
 .lbl.lbl-msg svg{width:1.3cqw;height:1.3cqw}
-.bubglow{position:absolute;pointer-events:none;border-radius:999px;opacity:0;transition:opacity .15s;z-index:2;
-  box-shadow:0 0 0 .16cqw #fff,0 0 .4cqw .1cqw #00f6ff,0 0 1cqw #00d4ff,0 0 1.8cqw #0aa8ff}
+.bubglow{position:absolute;max-width:none;pointer-events:none;user-select:none;opacity:0;transition:opacity .15s;z-index:2;
+  --o:drop-shadow(.16cqw 0 0 #fff) drop-shadow(-.16cqw 0 0 #fff) drop-shadow(0 .16cqw 0 #fff) drop-shadow(0 -.16cqw 0 #fff)}
 .room:has(.spot[data-key="game"]:is(:hover,:focus-visible,.active)) .bub-game,
 .room:has(.spot[data-key="msg"]:is(:hover,:focus-visible,.active)) .bub-msg,
 .room:has(.spot[data-key="cloud"]:is(:hover,:focus-visible,.active)) .bub-cloud,
 .room:has(.spot[data-key="dev"]:is(:hover,:focus-visible,.active)) .bub-dev,
-.room:has(.spot[data-key="sec"]:is(:hover,:focus-visible,.active)) .bub-sec{opacity:1;animation:bubneon 1.1s ease-in-out infinite}
-@keyframes bubneon{0%,100%{box-shadow:0 0 0 .16cqw #fff,0 0 .4cqw .1cqw #00f6ff,0 0 1cqw #00d4ff,0 0 1.6cqw #0aa8ff}50%{box-shadow:0 0 0 .18cqw #fff,0 0 .7cqw .15cqw #7dfcff,0 0 1.5cqw #00e5ff,0 0 2.6cqw #18b4ff}}
+.room:has(.spot[data-key="sec"]:is(:hover,:focus-visible,.active)) .bub-sec{opacity:1;animation:neon 1.1s ease-in-out infinite}
 .lbl svg.wide{width:3.5cqw}
 .lbl span{font-weight:800}
 .spot .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

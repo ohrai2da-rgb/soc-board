@@ -65,11 +65,11 @@
     sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
   };
   const LBLS = [
-    { key: 'game', text: '게임', box: [342, 56, 480, 96] },
-    { key: 'msg', text: '메신저', box: [575, 73, 705, 110] },
-    { key: 'cloud', text: '클라우드', box: [1265, 56, 1420, 96] },
-    { key: 'dev', text: '개발', box: [308, 266, 455, 308] },
-    { key: 'sec', text: '인터넷·보안', box: [1277, 265, 1477, 307] }
+    { key: 'game', text: '게임', box: [342, 56, 480, 96], bub: [320, 35, 505, 130] },
+    { key: 'msg', text: '메신저', box: [575, 73, 705, 110], bub: [550, 50, 730, 140] },
+    { key: 'cloud', text: '클라우드', box: [1265, 56, 1420, 96], bub: [1240, 35, 1445, 125] },
+    { key: 'dev', text: '개발', box: [308, 266, 455, 308], bub: [285, 245, 480, 345] },
+    { key: 'sec', text: '인터넷·보안', box: [1277, 265, 1477, 307], bub: [1255, 245, 1500, 345] }
   ];
   for (const l of LBLS) {
     const [x1, y1, x2, y2] = l.box;
@@ -79,9 +79,10 @@
     // 배경 그림의 빈 흰 말풍선 안쪽에 글자와 아이콘을 넣는다
     Object.assign(n.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
     $('spots').before(n);
-    // 캐릭터에 마우스를 올리면 이 말풍선 테두리도 함께 네온으로 빛나게 할 틀
-    const glow = el('div', { class: 'bubglow bub-' + l.key, 'aria-hidden': 'true' });
-    Object.assign(glow.style, { left: pct(x1 - 11, W), top: pct(y1 - 10, H), width: pct(x2 - x1 + 22, W), height: pct(y2 - y1 + 20, H) });
+    // 캐릭터에 마우스를 올리면 말풍선(꼬리 포함)도 윤곽을 따라 함께 네온으로 빛나도록, 오려 낸 말풍선 그림을 겹친다
+    const [bx1, by1, bx2, by2] = l.bub;
+    const glow = el('img', { class: 'bubglow bub-' + l.key, src: '/cut/bub-' + l.key + '.webp', alt: '', 'aria-hidden': 'true', draggable: 'false' });
+    Object.assign(glow.style, { left: pct(bx1, W), top: pct(by1, H), width: pct(bx2 - bx1, W), height: pct(by2 - by1, H) });
     $('spots').before(glow);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
