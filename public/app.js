@@ -213,7 +213,12 @@
     return { new_day_created: ' · 오늘 행 새로 저장', same_day_updated: ' · 오늘 행 갱신', unchanged_recently_saved: ' · 변동 없음', reserved_date_preserved: ' · 12/8·12/9 원본 보호', locked_row_preserved: ' · 잠긴 원본 보호', storage_write_failed: ' · 저장 실패(기존 값 유지)', storage_unavailable: ' · 저장소 연결 실패' }[p.reason] || '';
   }
 
-  $('refresh').addEventListener('click', () => { refreshLive(); loadServices(); });
+  // 「내역 조회」: 지금 다시 조회한 뒤, 이번 조회 결과와 저장된 일별 내역을 팝업으로 보여 준다
+  $('refresh').addEventListener('click', async () => {
+    openDialog('내역 조회', el('p', { class: 'note', text: '공식 원천에서 지금 다시 받아오는 중…' }));
+    await Promise.all([refreshLive(), loadServices()]);
+    openHistory(true);
+  });
 
   /* ---------------- 기존 브라우저 원본(읽기 전용) → 공용 저장소 복사 ---------------- */
   function legacyRows() {
@@ -279,7 +284,8 @@
     openDialog(c.name + ' 관제', node);
   }
 
-  $('allHistory').addEventListener('click', () => {
+  $('allHistory').addEventListener('click', () => openHistory(false));
+  function openHistory(justFetched) {
     const node = el('div', {},
       el('p', { text: '공용 저장소에 남은 실제 일별 기록 전체입니다. 같은 KST 날짜에 여러 번 조회해도 한 행으로 갱신되고, 다음 날짜에 성공하면 새 행이 생깁니다. 🔒 표시는 기존 브라우저에 있던 원본을 값 그대로 복사해 잠근 행입니다.' }),
       rows.length ? table(['KST 날짜', '값', '원천 갱신 시각', '처음 / 마지막 조회', '기록 ID', '출처'], rows.map((r) => [
@@ -294,8 +300,17 @@
     const leg = legacyRows();
     if (!leg.length) node.append(el('h3', { text: '이 브라우저의 기존 기록' }), el('p', { class: 'note', text: '이 브라우저(이 주소 soc-board.vercel.app)에서는 이전 버전 기록(soc-real-v1)을 찾지 못했어요. 12월 8일·9일에 사이트를 열었던 브라우저에서 확인해 주세요.' }));
     if (leg.length) node.append(el('h3', { text: '이 브라우저에 남아 있는 기존 기록 (읽기 전용)' }), table(['날짜', '값', '원천 시각', '조회 시각'], leg.map((r) => [r.day, r.value + ' 건', fmt(r.sourceTime), fmt(r.fetched)])));
-    openDialog('최근 이력 — 전체 보기', node);
-  });
+    if (justFetched) {
+      const st = liveStatus, h = headline();
+      node.prepend(el('h3', { text: '방금 조회한 결과' }),
+        el('p', {}, st ? el('span', { class: 'chip ' + st.freshness, text: st.freshness + ' · ' + st.error_code }) : '', ' ',
+          el('b', { text: h ? h.value + ' 건' : '—' }), ' · 조회 시각 ' + fmt(h && h.fetched) + ' · 출처 시각 ' + fmt(h && h.source)),
+        st && st.freshness === 'stale' ? el('p', { class: 'st-stale', text: '안내: ' + (liveError || T.ERROR_TEXT[st.error_code]) + ' 저장된 값은 그대로 두었어요.' })
+          : el('p', { class: 'note', text: '저장: ' + storage }),
+        el('h3', { text: '저장된 일별 내역' }));
+    }
+    openDialog(justFetched ? '내역 조회 — 방금 조회 결과와 일별 내역' : '최근 이력 — 전체 보기', node);
+  }
 
   $('openEvidence').addEventListener('click', async () => {
     const node = el('div', {});
@@ -473,7 +488,7 @@
       return [el('p', {}, '지금 상태 ', st ? el('span', { class: 'chip ' + st.freshness, text: st.freshness + ' · ' + st.error_code }) : '조회 중'),
         el('p', { text: '「정상 운영」은 방금 공식 원천에서 값을 제대로 받아 온 상태(fresh)예요. 「오래된 값」은 이번 조회가 실패해서, 마지막으로 받은 정상값을 그대로 보여 주는 상태(stale)예요. 실패해도 저장된 값은 지우지 않아요.' }),
         st && st.freshness === 'stale' ? el('p', { class: 'st-stale', text: '안내: ' + (liveError || T.ERROR_TEXT[st.error_code]) }) : null,
-        srcNote('오른쪽 「내역 조회」를 누르면 지금 다시 조회해요. 실패 상황은 아래 「장애 시뮬레이션」에서 공식 시험 자료로 직접 재현해 볼 수 있어요.')];
+        srcNote('오른쪽 「내역 조회」를 누르면 지금 다시 조회하고, 그 결과와 저장된 일별 내역을 보여 줘요. 실패 상황은 아래 「장애 시뮬레이션」에서 공식 시험 자료로 직접 재현해 볼 수 있어요.')];
     } }
   ];
   document.querySelectorAll('.top > .card').forEach((card, i) => {
