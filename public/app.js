@@ -47,6 +47,14 @@
     const b = el('button', { type: 'button', class: 'spot', 'aria-label': c.name + ' 담당자 — 상태 자세히 보기', title: c.name + ' 관제', onclick: () => openChar(c) },
       el('span', { class: 'sr', text: c.name }));
     Object.assign(b.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
+    // 마우스를 올리면 그 자리 그림만 밝게 빛나도록, 같은 그림을 같은 위치로 겹쳐 둔다
+    const bw = x2 - x1, bh = y2 - y1;
+    const glow = el('span', { class: 'glow', 'aria-hidden': 'true' });
+    Object.assign(glow.style, {
+      backgroundSize: (W / bw * 100) + '% ' + (H / bh * 100) + '%',
+      backgroundPosition: (x1 / (W - bw) * 100) + '% ' + (y1 / (H - bh) * 100) + '%'
+    });
+    b.append(glow);
     b.dataset.key = c.key;
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
