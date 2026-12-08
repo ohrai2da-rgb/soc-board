@@ -30,15 +30,15 @@
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
 
-  /* 캐릭터 위치 (room-v3.webp 1774×538 기준 픽셀 → %) */
-  const W = 1774, H = 538;
+  /* 캐릭터 위치 (room-v3.webp 1774×529 기준 픽셀 → %) */
+  const W = 1774, H = 529;
   const CHARS = [
-    { key: 'game', name: '게임', ids: [4], box: [330, 53, 556, 275], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', name: '메신저', ids: [2], box: [560, 68, 756, 291], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
-    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1185, 55, 1426, 273], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', name: '개발', ids: [0, 1], box: [275, 263, 582, 499], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
-    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1190, 263, 1492, 501], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 27, 1094, 359], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'game', name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 23, 1094, 355], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
@@ -299,7 +299,7 @@
     { label: '401/403', cls: 'purple', id: 'T04-AUTH-401', svg: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>' },
     { label: '429', cls: 'purple', id: 'T04-RATE-429', svg: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>' },
     { label: '오프라인', cls: 'red', id: 'T04-OFFLINE', svg: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/>' },
-    { label: '형식 변경', cls: '', id: 'T04-SCHEMA-BREAK', svg: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>' },
+    { label: '형식 변경', cls: 'teal', id: 'T04-SCHEMA-BREAK', svg: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>' },
     { label: '복구', cls: 'green', id: 'T04-RECOVER-D2', svg: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>' }
   ];
   for (const b of LAB) {
