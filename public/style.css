@@ -13,13 +13,13 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .shell:before{content:"";position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*18);right:calc(var(--u)*22);bottom:calc(var(--u)*21);border:calc(var(--u)*3) solid #49d8ff;border-radius:calc(var(--u)*26);box-shadow:0 0 calc(var(--u)*10) #2fc6ff,inset 0 0 calc(var(--u)*14) #1aa6e566;pointer-events:none}
 
 /* ---------- 상단 카드 ---------- */
-.top{position:absolute;left:calc(var(--u)*48);top:calc(var(--u)*43);width:calc(var(--u)*1576);height:calc(var(--u)*94);display:grid;grid-template-columns:330fr 164fr 158fr 158fr 150fr 123fr 142fr 302fr;gap:calc(var(--u)*7)}
+.top{position:absolute;left:calc(var(--u)*48);top:calc(var(--u)*43);width:calc(var(--u)*1576);height:calc(var(--u)*94);display:grid;grid-template-columns:318fr 150fr 150fr 152fr 145fr 122fr 192fr 290fr;gap:calc(var(--u)*7)}
 .card{position:relative;min-width:0;border:calc(var(--u)*2.5) solid #63e6ff;border-radius:calc(var(--u)*14);background:linear-gradient(160deg,#0d2f5e,#06183a 80%);box-shadow:0 0 calc(var(--u)*7) #34cfff,inset 0 0 calc(var(--u)*10) #1fb1ec40;padding:calc(var(--u)*10) calc(var(--u)*12);overflow:hidden}
 .brandcard{display:flex;align-items:center;gap:calc(var(--u)*12);padding-left:calc(var(--u)*14)}
-.shield{width:calc(var(--u)*70);height:calc(var(--u)*70);flex:none;filter:drop-shadow(0 0 calc(var(--u)*4) #3df59a)}
+.shield{width:calc(var(--u)*64);height:calc(var(--u)*64);flex:none;filter:drop-shadow(0 0 calc(var(--u)*4) #3df59a)}
 .brandtext{flex:1;min-width:0}
 .brandtext h1{margin:0;font-size:calc(var(--u)*21);font-weight:900;line-height:1.15;letter-spacing:-.01em}
-.brandtext .sub{margin:calc(var(--u)*1) 0 0;font-size:calc(var(--u)*17);color:#d7ecff;white-space:nowrap}
+.brandtext .sub{margin:calc(var(--u)*1) 0 0;font-size:calc(var(--u)*15.5);color:#d7ecff;white-space:nowrap}
 .brandtext .unk{display:flex;align-items:center;margin:calc(var(--u)*2) 0 0;font-size:calc(var(--u)*16);color:#d7ecff}
 .unk .sq{display:inline-block;width:calc(var(--u)*13);height:calc(var(--u)*13);background:#9ec6ef;margin-right:calc(var(--u)*8)}
 .unk b{margin-left:auto;color:var(--pink);font-size:calc(var(--u)*19)}
