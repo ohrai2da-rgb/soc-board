@@ -77,7 +77,7 @@
     n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
     n.append(el('span', { text: l.text }));
     // 그림 속 말풍선(흰 바탕+파란 테두리+꼬리)을 통째로 덮도록 조금 크게 그린다
-    const px1 = x1 - 9, py1 = y1 - 8, px2 = x2 + 9, py2 = y2 + 8;
+    const px1 = x1 - 5, py1 = y1 - 5, px2 = x2 + 5, py2 = y2 + 5;
     Object.assign(n.style, { left: pct(px1, W), top: pct(py1, H), width: pct(px2 - px1, W), height: pct(py2 - py1, H) });
     n.style.setProperty('--tail', ((l.tail - px1) / (px2 - px1) * 100) + '%');
     $('spots').before(n);
