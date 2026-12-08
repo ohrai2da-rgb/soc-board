@@ -65,8 +65,9 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 @keyframes neon{
   0%,100%{filter:brightness(1.06) var(--o) drop-shadow(0 0 .35cqw #00f6ff) drop-shadow(0 0 .9cqw #00d4ff) drop-shadow(0 0 1.6cqw #0aa8ff)}
   50%{filter:brightness(1.14) var(--o) drop-shadow(0 0 .6cqw #7dfcff) drop-shadow(0 0 1.4cqw #00e5ff) drop-shadow(0 0 2.6cqw #18b4ff)}}
-.lbl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.45cqw;pointer-events:none;z-index:1;
-  color:#101626;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:800;font-size:1.3cqw;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.lbl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.45cqw;pointer-events:none;z-index:1;background:#fff;border:.16cqw solid #34b8ff;border-radius:999px;box-shadow:0 0 .3cqw #7fe8ff,0 0 .8cqw #2bc4ff,0 0 1.6cqw #6fe2ffaa;
+  color:#101626;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:800;font-size:1.2cqw;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.lbl:after{content:"";position:absolute;left:58%;bottom:-.55cqw;width:.75cqw;height:.75cqw;background:#fff;border-right:.16cqw solid #34b8ff;border-bottom:.16cqw solid #34b8ff;transform:translateX(-50%) rotate(45deg)}
 .lbl svg{width:1.75cqw;height:1.75cqw;flex:none}
 .lbl.lbl-msg svg{width:1.3cqw;height:1.3cqw}
 .lbl svg.wide{width:3.5cqw}
