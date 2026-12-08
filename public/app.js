@@ -30,7 +30,7 @@
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
 
-  /* 캐릭터 위치 (room-v5.webp 1774×529 기준 픽셀 → %) */
+  /* 캐릭터 위치 (room-v4.webp 1774×529 기준 픽셀 → %) */
   const W = 1774, H = 529;
   const CHARS = [
     { key: 'game', cut: [330, 90, 566, 281], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
@@ -56,7 +56,7 @@
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
   }
-  /* 캐릭터 이름 말풍선: 배경의 원래 말풍선은 지우고(room-v5), 더 작은 말풍선을 직접 그린다 */
+  /* 배경 그림의 빈 말풍선 안에 선명한 글자와 아이콘을 넣는다 */
   const LBL_ICON = {
     game: '<path fill="#1f2b73" d="M7.2 6h9.6C19.9 6 22 8.6 22 11.7c0 1.2-.3 2.3-.7 3.3l-.8 1.9c-.7 1.6-2.7 2-3.9.8L14.9 16H9.1l-1.7 1.7c-1.2 1.2-3.2.8-3.9-.8l-.8-1.9C2.3 14 2 12.9 2 11.7 2 8.6 4.1 6 7.2 6z"/><rect x="5.6" y="10.3" width="4.2" height="1.4" rx=".5" fill="#fff"/><rect x="7" y="8.9" width="1.4" height="4.2" rx=".5" fill="#fff"/><circle cx="15.6" cy="10.2" r="1.15" fill="#ffd34d"/><circle cx="17.9" cy="12.2" r="1.15" fill="#ff6fa8"/><circle cx="15.6" cy="12.9" r="1.15" fill="#6fe3ff"/>',
     msg: '<path fill="#2f7de1" d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4.5 3.5V17H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/>',
@@ -76,10 +76,8 @@
     const n = el('div', { class: 'lbl lbl-' + l.key, 'aria-hidden': 'true' });
     n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
     n.append(el('span', { text: l.text }));
-        // 배경에서 원래 말풍선을 지우고, 그보다 작은 말풍선을 직접 그린다 (가운데 기준)
-    const k = l.key === 'sec' ? 0.9 : 0.82;
-    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, hw = (x2 - x1 + 20) * k / 2, hh = (y2 - y1 + 18) * 0.9 / 2;
-    Object.assign(n.style, { left: pct(cx - hw, W), top: pct(cy - hh, H), width: pct(hw * 2, W), height: pct(hh * 2, H) });
+    // 배경 그림의 빈 흰 말풍선 안쪽에 글자와 아이콘을 넣는다
+    Object.assign(n.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
     $('spots').before(n);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
