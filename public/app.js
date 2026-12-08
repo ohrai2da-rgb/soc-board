@@ -137,7 +137,9 @@
         el('td', { text: fmt(r2.source_time) })));
     }
     $('historyEmpty').hidden = rows.length > 0;
-    if (!rows.length) $('historyEmpty').textContent = storage === '연결 실패' ? '공용 저장소에 연결하지 못했어요. 다시 조회해 주세요.' : '아직 저장된 일별 기록이 없습니다.';
+    if (!rows.length) $('historyEmpty').textContent = storage === '연결 실패' ? '공용 저장소에 연결하지 못했어요. 다시 조회해 주세요.'
+      : legacyRows().length ? '아직 저장된 일별 기록이 없습니다. 위 「이 브라우저 기록 복사」로 기존 기록을 옮길 수 있어요.'
+      : '아직 저장된 일별 기록이 없습니다. (이 브라우저에는 이전 버전 기록이 없어요)';
     $('importBtn').hidden = !legacyCandidates().length;
   }
 
@@ -252,6 +254,7 @@
     } else node.append(el('p', { class: 'note', text: '비교할 이전 날짜 기록이 아직 없습니다.' }));
     if (sub.length === 2) node.append(el('p', { class: 'note', text: `2026-12-08 → 2026-12-09: ${sub[0].normalized_value} → ${sub[1].normalized_value} (${sub[1].normalized_value - sub[0].normalized_value >= 0 ? '+' : ''}${sub[1].normalized_value - sub[0].normalized_value} 건)` }));
     const leg = legacyRows();
+    if (!leg.length) node.append(el('h3', { text: '이 브라우저의 기존 기록' }), el('p', { class: 'note', text: '이 브라우저(이 주소 soc-board.vercel.app)에서는 이전 버전 기록(soc-real-v1)을 찾지 못했어요. 12월 8일·9일에 사이트를 열었던 브라우저에서 확인해 주세요.' }));
     if (leg.length) node.append(el('h3', { text: '이 브라우저에 남아 있는 기존 기록 (읽기 전용)' }), table(['날짜', '값', '원천 시각', '조회 시각'], leg.map((r) => [r.day, r.value + ' 건', fmt(r.sourceTime), fmt(r.fetched)])));
     openDialog('최근 이력 — 전체 보기', node);
   });
