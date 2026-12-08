@@ -85,6 +85,13 @@
     Object.assign(glow.style, { left: pct(bx1, W), top: pct(by1, H), width: pct(bx2 - bx1, W), height: pct(by2 - by1, H) });
     $('spots').before(glow);
   }
+  // 센터장 말풍선("오늘은 어떤 서비스가 안 되시나요?")도 오려 내어, 센터장에 마우스를 올리면 함께 빛나게 한다
+  {
+    const [bx1, by1, bx2, by2] = [730, 5, 1120, 200];
+    const glow = el('img', { class: 'bubglow bub-chief', src: '/cut/bub-chief.webp', alt: '', 'aria-hidden': 'true', draggable: 'false' });
+    Object.assign(glow.style, { left: pct(bx1, W), top: pct(by1, H), width: pct(bx2 - bx1, W), height: pct(by2 - by1, H) });
+    $('spots').before(glow);
+  }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
   function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
   function paintBadges() {

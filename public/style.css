@@ -76,7 +76,8 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .room:has(.spot[data-key="msg"]:is(:hover,:focus-visible,.active)) .bub-msg,
 .room:has(.spot[data-key="cloud"]:is(:hover,:focus-visible,.active)) .bub-cloud,
 .room:has(.spot[data-key="dev"]:is(:hover,:focus-visible,.active)) .bub-dev,
-.room:has(.spot[data-key="sec"]:is(:hover,:focus-visible,.active)) .bub-sec{opacity:1;animation:neon 1.1s ease-in-out infinite}
+.room:has(.spot[data-key="sec"]:is(:hover,:focus-visible,.active)) .bub-sec,
+.room:has(.spot[data-key="chief"]:is(:hover,:focus-visible,.active)) .bub-chief{opacity:1;animation:neon 1.1s ease-in-out infinite}
 .lbl svg.wide{width:3.5cqw}
 .lbl span{font-weight:800}
 .spot .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
