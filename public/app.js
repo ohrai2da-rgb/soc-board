@@ -41,6 +41,21 @@
     { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [640, 30, 950, 335], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
+  /* 그림 속 이름표 위에 선명한 글자 이름표를 정확히 겹쳐 그린다 (그림 글자가 흐릿해서) */
+  const ICON = {
+    game: '<rect x="2" y="7" width="20" height="11" rx="5.5" fill="currentColor" stroke="none"/><path d="M7 10.5v4M5 12.5h4" stroke="#06203f" stroke-width="1.8"/><circle cx="15.5" cy="11.2" r="1.1" fill="#06203f" stroke="none"/><circle cx="17.8" cy="13.6" r="1.1" fill="#06203f" stroke="none"/>',
+    msg: '<path d="M4 6h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="currentColor" stroke="none"/><circle cx="8" cy="11.5" r="1.2" fill="#06203f" stroke="none"/><circle cx="12" cy="11.5" r="1.2" fill="#06203f" stroke="none"/><circle cx="16" cy="11.5" r="1.2" fill="#06203f" stroke="none"/>',
+    cloud: '<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.5 4.3 4.3 0 0 0 7 18z"/>',
+    dev: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    sec: '<circle cx="11" cy="12" r="9"/><path d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path d="M37 3l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M37 9v6M34 12h6"/>'
+  };
+  const LABELS = [
+    { key: 'game', text: '게임', box: [253, 67, 427, 119] },
+    { key: 'msg', text: '메신저', box: [468, 95, 632, 143] },
+    { key: 'cloud', text: '클라우드', box: [1105, 67, 1293, 118] },
+    { key: 'dev', text: '개발', box: [238, 248, 425, 300] },
+    { key: 'sec', text: '인터넷·보안', box: [1140, 251, 1385, 301] }
+  ];
   const badges = {};
   for (const c of CHARS) {
     const [x1, y1, x2, y2] = c.box;
@@ -50,6 +65,14 @@
     b.dataset.key = c.key;
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
+  }
+  for (const l of LABELS) {
+    const [x1, y1, x2, y2] = l.box;
+    const tag = el('div', { class: 'tagl tag-' + l.key, 'aria-hidden': 'true' });
+    tag.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24">' + ICON[l.key] + '</svg>';
+    tag.append(el('span', { text: l.text }));
+    Object.assign(tag.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
+    $('spots').before(tag);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
   function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
