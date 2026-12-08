@@ -113,9 +113,9 @@
     const done = live && live.raw && Array.isArray(live.raw.incidents) ? live.raw.incidents.filter((x) => x.status === 'monitoring').length : null;
     $('kDone').replaceChildren(done == null ? '—' : done, done == null ? '' : el('span', { class: 'unit', text: '건' }));
     const op = $('kOp');
-    if (!liveStatus) { op.textContent = '센터장 · 조회 중'; op.className = 'kv small'; }
-    else if (liveStatus.freshness === 'fresh') { op.textContent = '센터장 · 정상 운영'; op.className = 'kv small good'; }
-    else { op.textContent = '센터장 · 오래된 값'; op.className = 'kv small warn'; }
+    if (!liveStatus) { op.textContent = '조회 중'; op.className = 'kv small'; }
+    else if (liveStatus.freshness === 'fresh') { op.textContent = '정상 운영'; op.className = 'kv small good'; }
+    else { op.textContent = '오래된 값'; op.className = 'kv small warn'; }
     $('fetchedTime').textContent = fmt(h && h.fetched);
     $('sourceTime').textContent = fmt(h && h.source);
     $('lastValue').textContent = h ? h.value + ' 건 · ' + fmt(h.fetched) + (h.stale ? ' (오래된 값)' : '') : '—';
