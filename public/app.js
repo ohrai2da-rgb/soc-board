@@ -73,7 +73,7 @@
   ];
   for (const l of LBLS) {
     const [x1, y1, x2, y2] = l.box;
-    const n = el('div', { class: 'lbl', 'aria-hidden': 'true' });
+    const n = el('div', { class: 'lbl lbl-' + l.key, 'aria-hidden': 'true' });
     n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
     n.append(el('span', { text: l.text }));
     // 배경 그림의 빈 흰 말풍선 안쪽에 글자와 아이콘을 넣는다
