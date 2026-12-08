@@ -65,18 +65,21 @@
     sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
   };
   const LBLS = [
-    { key: 'game', text: '게임', box: [344, 59, 473, 103] },
-    { key: 'msg', text: '메신저', box: [577, 73, 705, 118] },
-    { key: 'cloud', text: '클라우드', box: [1270, 59, 1418, 104] },
-    { key: 'dev', text: '개발', box: [310, 268, 446, 312] },
-    { key: 'sec', text: '인터넷·보안', box: [1279, 268, 1478, 312] }
+    { key: 'game', text: '게임', box: [344, 59, 473, 103], tail: 408 },
+    { key: 'msg', text: '메신저', box: [577, 73, 705, 118], tail: 624 },
+    { key: 'cloud', text: '클라우드', box: [1270, 59, 1418, 104], tail: 1336 },
+    { key: 'dev', text: '개발', box: [310, 268, 446, 312], tail: 388 },
+    { key: 'sec', text: '인터넷·보안', box: [1279, 268, 1478, 312], tail: 1368 }
   ];
   for (const l of LBLS) {
     const [x1, y1, x2, y2] = l.box;
     const n = el('div', { class: 'lbl', 'aria-hidden': 'true' });
     n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
     n.append(el('span', { text: l.text }));
-    Object.assign(n.style, { left: pct(x1 + 3, W), top: pct(y1 + 3, H), width: pct(x2 - x1 - 6, W), height: pct(y2 - y1 - 6, H) });
+    // 그림 속 말풍선(흰 바탕+파란 테두리+꼬리)을 통째로 덮도록 조금 크게 그린다
+    const px1 = x1 - 9, py1 = y1 - 8, px2 = x2 + 9, py2 = y2 + 8;
+    Object.assign(n.style, { left: pct(px1, W), top: pct(py1, H), width: pct(px2 - px1, W), height: pct(py2 - py1, H) });
+    n.style.setProperty('--tail', ((l.tail - px1) / (px2 - px1) * 100) + '%');
     $('spots').before(n);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };

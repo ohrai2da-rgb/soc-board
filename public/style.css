@@ -1,7 +1,7 @@
 /* 나만 안 되는 거야? — 최종 디자인(1672×941) 비율 그대로. PC에서는 화면에 맞춰 통째로 확대·축소되어 스크롤이 생기지 않는다. */
 :root{color-scheme:dark;--neon:#5fe8ff;--neon2:#2bc7f0;--ink:#061530;--panel1:#0b2b55;--panel2:#071b3a;--txt:#eaf8ff;--muted:#a9c8e6;--green:#3df59a;--amber:#ffd84a;--pink:#ff8fb1;--red:#ff6f86}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#020a1c;color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:#020a1c;color:var(--txt);font-family:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#6ff3ff}
@@ -65,9 +65,13 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 @keyframes neon{
   0%,100%{filter:brightness(1.06) var(--o) drop-shadow(0 0 .35cqw #00f6ff) drop-shadow(0 0 .9cqw #00d4ff) drop-shadow(0 0 1.6cqw #0aa8ff)}
   50%{filter:brightness(1.14) var(--o) drop-shadow(0 0 .6cqw #7dfcff) drop-shadow(0 0 1.4cqw #00e5ff) drop-shadow(0 0 2.6cqw #18b4ff)}}
-.lbl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.55cqw;background:#fbfdff;border-radius:999px;pointer-events:none;color:#0f1424;font-weight:900;font-size:1.22cqw;letter-spacing:-.035em;white-space:nowrap;line-height:1;-webkit-text-stroke:.012cqw #0f1424}
-.lbl svg{width:1.95cqw;height:1.95cqw;flex:none}
-.lbl svg.wide{width:3.7cqw}
+.lbl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.6cqw;pointer-events:none;z-index:1;
+  background:#fff;border:.2cqw solid #1aa3ff;border-radius:999px;box-shadow:0 0 .35cqw #4fd8ff,0 0 .9cqw #1fb6ff,inset 0 -.12cqw .25cqw #d6ecff;
+  color:#101626;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:800;font-size:1.2cqw;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.lbl:after{content:"";position:absolute;left:var(--tail);bottom:-.62cqw;width:.85cqw;height:.85cqw;background:#fff;border-right:.2cqw solid #1aa3ff;border-bottom:.2cqw solid #1aa3ff;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg);border-bottom-right-radius:.15cqw}
+.lbl svg{width:1.75cqw;height:1.75cqw;flex:none}
+.lbl svg.wide{width:3.5cqw}
+.lbl span{font-weight:800}
 .spot .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .badge{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*2) calc(var(--u)*8);border-radius:calc(var(--u)*20);background:#061a3cee;border:calc(var(--u)*1.5) solid #7deaff;font-size:calc(var(--u)*13);font-weight:900;white-space:nowrap;pointer-events:none;box-shadow:0 0 calc(var(--u)*5) #39d4ff}
 .badge i{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#8aa5c4;box-shadow:0 0 calc(var(--u)*5) currentColor}
