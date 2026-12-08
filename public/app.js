@@ -30,15 +30,15 @@
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
 
-  /* 캐릭터 위치 (room-v3.webp 1774×489 기준 픽셀 → %) */
-  const W = 1774, H = 489;
+  /* 캐릭터 위치 (room-v3.webp 1774×538 기준 픽셀 → %) */
+  const W = 1774, H = 538;
   const CHARS = [
-    { key: 'game', name: '게임', ids: [4], box: [330, 30, 556, 252], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', name: '메신저', ids: [2], box: [560, 45, 756, 268], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
-    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1185, 32, 1426, 250], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', name: '개발', ids: [0, 1], box: [275, 240, 582, 476], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
-    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1190, 240, 1492, 478], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 4, 1094, 336], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'game', name: '게임', ids: [4], box: [330, 53, 556, 275], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', name: '메신저', ids: [2], box: [560, 68, 756, 291], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1185, 55, 1426, 273], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', name: '개발', ids: [0, 1], box: [275, 263, 582, 499], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1190, 263, 1492, 501], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 27, 1094, 359], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
