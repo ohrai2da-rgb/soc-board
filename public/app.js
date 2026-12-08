@@ -1,0 +1,386 @@
+/* 나만 안 되는 거야? — 화면 동작
+ * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 5곳 상태)
+ * 실험실: 공식 fixture 9개를 t04-core.js의 같은 정규화·저장 함수로 재생 (메모리 안에서만, 실제 기록과 분리)
+ * 기존 브라우저 기록(localStorage 'soc-real-v1')은 읽기만 한다. 쓰기·삭제하지 않는다.
+ */
+(function () {
+  'use strict';
+  const T = window.T04;
+  const $ = (id) => document.getElementById(id);
+  const LEGACY_KEY = 'soc-real-v1';
+  const fmt = (t) => (t && Number.isFinite(Date.parse(t)) ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '—');
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v);
+    }
+    for (const c of kids) if (c != null) n.append(c);
+    return n;
+  };
+
+  /* ---------------- 서비스 5곳 (기존 /api/status 그대로) ---------------- */
+  const SERVICES = [
+    { name: 'GitHub', url: 'https://www.githubstatus.com' },
+    { name: 'Vercel', url: 'https://www.vercel-status.com' },
+    { name: 'Discord', url: 'https://discordstatus.com' },
+    { name: 'Cloudflare', url: 'https://www.cloudflarestatus.com' },
+    { name: 'Epic Games', url: 'https://status.epicgames.com' }
+  ];
+  const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
+  const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
+
+  /* 캐릭터 위치 (room-new.webp 1558×430 기준 픽셀 → %) */
+  const W = 1558, H = 430;
+  const CHARS = [
+    { key: 'game', name: '게임', ids: [4], box: [225, 60, 455, 238], badge: [425, 64], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', name: '메신저', ids: [2], box: [455, 92, 640, 250], badge: [632, 95], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', name: '클라우드', ids: [1, 3], box: [1075, 60, 1300, 240], badge: [1290, 66], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', name: '개발', ids: [0, 1], box: [200, 242, 505, 428], badge: [424, 246], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', name: '인터넷·보안', ids: [3], box: [1095, 242, 1395, 428], badge: [1388, 248], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'chief', name: '센터장', ids: [0, 1, 2, 3, 4], box: [640, 30, 950, 335], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+  ];
+  const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
+  const badges = {};
+  for (const c of CHARS) {
+    const [x1, y1, x2, y2] = c.box;
+    const b = el('button', { type: 'button', class: 'spot', 'aria-label': c.name + ' 담당자 — 상태 자세히 보기', title: c.name + ' 관제', onclick: () => openChar(c) },
+      el('span', { class: 'sr', text: c.name }));
+    Object.assign(b.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
+    b.dataset.key = c.key;
+    $('spots').append(b);
+    if (c.badge) {
+      const bd = el('span', { class: 'badge', 'aria-hidden': 'true' }, el('i'), el('span', { text: '확인 중' }));
+      Object.assign(bd.style, { left: pct(c.badge[0], W), top: pct(c.badge[1], H) });
+      $('spots').append(bd);
+      badges[c.key] = bd;
+    }
+    $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
+  }
+  const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
+  function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
+  function paintBadges() {
+    for (const c of CHARS) {
+      const bd = badges[c.key]; if (!bd) continue;
+      const w = worst(c.ids);
+      bd.className = 'badge ' + w;
+      bd.lastChild.textContent = { good: '정상', warn: '주의', bad: '장애', muted: '미확인' }[w];
+    }
+  }
+
+  async function getJSON(url, opts) {
+    const r = await fetch(url, Object.assign({ cache: 'no-store', signal: AbortSignal.timeout(15000) }, opts || {}));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function loadServices() {
+    await Promise.all(SERVICES.map(async (s, i) => {
+      try {
+        const j = await getJSON('/api/status?kind=service&i=' + i);
+        const ind = j.status && j.status.indicator;
+        if (!ind || !j.status.description) throw new Error('형식 오류');
+        const [state, label] = IND[ind] || ['muted', '상태 미확인'];
+        svc[i] = { state, label, desc: j.status.description, updated: j.page && j.page.updated_at };
+      } catch (e) { svc[i] = { state: 'muted', label: '수신 실패', desc: '다시 조회가 필요합니다', updated: null }; }
+    }));
+    paintServices();
+  }
+  function paintServices() {
+    const n = (s) => svc.filter((x) => x.state === s).length;
+    const good = n('good'), warn = n('warn'), bad = n('bad'), unk = 5 - good - warn - bad;
+    $('kUnknown').textContent = unk;
+    $('kBad').textContent = bad;
+    $('kGood').textContent = good + '/5';
+    $('kSvc').textContent = '정상 ' + good + ' / 주의 ' + (warn + bad);
+    paintBadges();
+  }
+
+  /* ---------------- 실제 기록 (공용 저장소) ---------------- */
+  let rows = [], comparison = null, live = null, liveStatus = null, liveError = null, storage = '확인 중', importOpen = false;
+
+  function lastRow() { return rows.length ? rows[rows.length - 1] : null; }
+  function headline() {
+    if (live && liveStatus && liveStatus.freshness === 'fresh') return { value: live.reading.normalized_value, unit: live.reading.unit, fetched: live.reading.fetched_at, source: live.reading.source_time, stale: false };
+    const r = lastRow();
+    return r ? { value: r.normalized_value, unit: r.unit, fetched: r.last_fetched_at, source: r.source_time, stale: true } : null;
+  }
+  function deltaText() {
+    if (!comparison || comparison.state !== 'comparable') return '기록 부족';
+    const s = comparison.signed;
+    return (s > 0 ? '+' : '') + s;
+  }
+  function paintLive() {
+    const h = headline();
+    $('kValue').replaceChildren(h ? h.value : '—', el('span', { class: 'unit', text: '건' }));
+    const d = deltaText();
+    $('kDelta').replaceChildren(d, d === '기록 부족' ? '' : el('span', { class: 'unit', text: '건' }));
+    if (d === '기록 부족') $('kDelta').style.fontSize = 'calc(var(--u)*20)'; else $('kDelta').style.fontSize = '';
+    const fr = $('kFresh');
+    if (!liveStatus) { fr.textContent = '조회 중'; fr.className = 'kv mid'; }
+    else if (liveStatus.freshness === 'fresh') { fr.textContent = 'fresh'; fr.className = 'kv mid good'; }
+    else { fr.textContent = 'stale'; fr.className = 'kv mid warn'; }
+    $('fetchedTime').textContent = fmt(h && h.fetched);
+    $('sourceTime').textContent = fmt(h && h.source);
+    $('lastValue').textContent = h ? h.value + ' 건 · ' + fmt(h.fetched) + (h.stale ? ' (오래된 값)' : '') : '—';
+    const ls = $('liveState');
+    if (!liveStatus) { ls.textContent = '조회 중'; ls.className = ''; }
+    else if (liveStatus.freshness === 'fresh') { ls.textContent = 'fresh · none — 정상 수신'; ls.className = 'st-fresh'; }
+    else { ls.textContent = 'stale · ' + liveStatus.error_code + ' — 마지막 정상값 유지'; ls.className = 'st-stale'; }
+    $('storeState').textContent = storage;
+    // 최근 이력: 가장 최근 2일
+    const tb = $('history'); tb.replaceChildren();
+    for (const r2 of rows.slice(-2)) {
+      tb.append(el('tr', {},
+        el('td', {}, r2.record_date, r2.locked ? el('span', { class: 'lock', title: '기존 브라우저 원본 · 변경 잠금', text: '🔒' }) : null),
+        el('td', {}, el('span', { class: 'pill' + (r2.normalized_value === 0 ? ' zero' : ''), text: r2.normalized_value + '건' })),
+        el('td', { text: fmt(r2.source_time) })));
+    }
+    $('historyEmpty').hidden = rows.length > 0;
+    if (!rows.length) $('historyEmpty').textContent = storage === '연결 실패' ? '공용 저장소에 연결하지 못했어요. 다시 조회해 주세요.' : '아직 저장된 일별 기록이 없습니다.';
+    $('importBtn').hidden = !legacyCandidates().length;
+  }
+
+  async function loadRecords() {
+    try {
+      const j = await getJSON('/api/records');
+      rows = j.rows || []; comparison = j.comparison; importOpen = !!j.import_open; storage = '공용 저장소 · ' + rows.length + '일';
+    } catch (e) { storage = '연결 실패'; }
+    paintLive();
+  }
+
+  let busy = false;
+  async function refreshLive() {
+    if (busy) return; busy = true;
+    $('refresh').setAttribute('aria-busy', 'true');
+    try {
+      const j = await getJSON('/api/live', { method: 'POST' });
+      liveStatus = j.status; liveError = j.error_text;
+      if (j.reading) live = j;
+      if (Array.isArray(j.rows) && j.storage === 'ok') { rows = j.rows; comparison = j.comparison; storage = '공용 저장소 · ' + rows.length + '일' + persistNote(j.persisted); }
+      lastLive = j;
+    } catch (e) {
+      // 이 사이트 서버까지 못 간 경우: 브라우저 쪽 오프라인/시간초과로 분류, 저장값은 그대로
+      const code = e && e.name === 'TimeoutError' ? 'timeout' : 'offline';
+      liveStatus = { freshness: 'stale', error_code: code }; liveError = T.ERROR_TEXT[code];
+    } finally {
+      busy = false; $('refresh').removeAttribute('aria-busy'); paintLive();
+    }
+  }
+  let lastLive = null;
+  function persistNote(p) {
+    if (!p) return '';
+    return { new_day_created: ' · 오늘 행 새로 저장', same_day_updated: ' · 오늘 행 갱신', unchanged_recently_saved: ' · 변동 없음', reserved_date_preserved: ' · 12/8·12/9 원본 보호', locked_row_preserved: ' · 잠긴 원본 보호', storage_write_failed: ' · 저장 실패(기존 값 유지)', storage_unavailable: ' · 저장소 연결 실패' }[p.reason] || '';
+  }
+
+  $('refresh').addEventListener('click', () => { refreshLive(); loadServices(); });
+
+  /* ---------------- 기존 브라우저 원본(읽기 전용) → 공용 저장소 복사 ---------------- */
+  function legacyRows() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (_) { return []; }
+  }
+  function legacyCandidates() {
+    if (!importOpen) return [];
+    return legacyRows().filter((r) => r && ['2026-12-08', '2026-12-09'].includes(r.day) && !rows.some((x) => x.record_date === r.day));
+  }
+  $('importBtn').addEventListener('click', () => {
+    const c = legacyCandidates();
+    const body = el('div', {},
+      el('p', { text: '이 브라우저에 저장된 기존 실제 조회 기록입니다. 값을 바꾸지 않고 그대로 공용 저장소에 복사하고, 복사본은 잠가서 다시 바꿀 수 없게 합니다. 이 브라우저의 원본은 지우지 않습니다.' }),
+      table(['KST 날짜', '값', '원천 시각', '조회 시각'], c.map((r) => [r.day, r.value + ' 건', fmt(r.sourceTime), fmt(r.fetched)])),
+      el('div', { class: 'row' }, el('button', { type: 'button', class: 'dbtn primary', text: '그대로 복사하기', onclick: async (ev) => {
+        ev.target.disabled = true;
+        try {
+          const j = await getJSON('/api/records', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'import-legacy', rows: c }) });
+          rows = j.rows || rows;
+          const res = j.results.map((x) => x.day + ': ' + ({ stored_locked: '복사 완료(잠금)', already_stored_unchanged: '이미 있음(변경 안 함)', rejected: '거부 — ' + x.reason }[x.result] || x.result)).join('\n');
+          body.append(el('pre', { text: res }));
+          await loadRecords();
+        } catch (e) { body.append(el('p', { class: 'ng', text: '복사 실패: ' + e.message + ' — 원본은 그대로 있습니다.' })); ev.target.disabled = false; }
+      } })));
+    openDialog('기존 실제 기록 복사', body);
+  });
+
+  /* ---------------- 팝업 ---------------- */
+  const dlg = $('dlg');
+  function openDialog(title, node) {
+    $('dlgTitle').textContent = title;
+    $('dlgBody').replaceChildren(node);
+    if (!dlg.open) dlg.showModal();
+    $('dlgBody').scrollTop = 0;
+  }
+  $('dlgClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => document.querySelectorAll('.spot.active').forEach((b) => b.classList.remove('active')));
+  function table(head, body) {
+    return el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { text: h })))),
+      el('tbody', {}, ...body.map((r) => el('tr', {}, ...r.map((c) => (c instanceof Node ? el('td', {}, c) : el('td', { text: String(c) })))))));
+  }
+
+  function openChar(c) {
+    document.querySelectorAll('.spot').forEach((b) => b.classList.toggle('active', b.dataset.key === c.key));
+    const grid = el('div', { class: 'svcgrid' }, ...c.ids.map((i) => el('div', { class: 'svc' },
+      el('b', { text: SERVICES[i].name }),
+      el('p', { class: svc[i].state, text: svc[i].label }),
+      el('p', { class: 'note', text: (svc[i].desc || '') }),
+      el('p', { class: 'note', text: '출처 시각 ' + fmt(svc[i].updated) }),
+      el('p', {}, el('a', { href: SERVICES[i].url, target: '_blank', rel: 'noopener noreferrer', text: '공식 상태 페이지 ↗' })))));
+    const node = el('div', {}, el('p', { text: c.text }), grid);
+    if (c.live) {
+      const h = headline();
+      node.append(el('h3', { text: 'Cloudflare 미해결 장애 (실제 조회)' }),
+        el('p', {}, el('span', { class: 'big', text: h ? h.value + ' 건' : '—' }), ' ', liveStatus ? el('span', { class: 'chip ' + liveStatus.freshness, text: liveStatus.freshness + ' · ' + liveStatus.error_code }) : null),
+        el('p', { class: 'note', text: '어제 대비 ' + deltaText() + (comparison && comparison.state === 'comparable' ? ' 건 (' + comparison.previous_date + ' → ' + lastRow().record_date + ', 저장된 두 값으로 계산)' : '') }));
+    }
+    node.append(el('p', { class: 'note', text: '상태 값은 각 서비스의 공식 상태 API(/api/v2/status.json)를 이 사이트 서버가 대신 받아 보여 주는 것입니다. 로그인·개인정보가 필요 없습니다.' }));
+    openDialog(c.name + ' 관제', node);
+  }
+
+  $('allHistory').addEventListener('click', () => {
+    const node = el('div', {},
+      el('p', { text: '공용 저장소에 남은 실제 일별 기록 전체입니다. 같은 KST 날짜에 여러 번 조회해도 한 행으로 갱신되고, 다음 날짜에 성공하면 새 행이 생깁니다. 🔒 표시는 기존 브라우저에 있던 원본을 값 그대로 복사해 잠근 행입니다.' }),
+      rows.length ? table(['KST 날짜', '값', '원천 갱신 시각', '처음 / 마지막 조회', '기록 ID', '출처'], rows.map((r) => [
+        r.record_date + (r.locked ? ' 🔒' : ''), r.normalized_value + ' ' + r.unit, fmt(r.source_time), fmt(r.first_fetched_at) + ' / ' + fmt(r.last_fetched_at), r.record_id, r.origin === 'live' ? '실시간 조회' : '기존 브라우저 원본'])) : el('p', { class: 'note', text: storage === '연결 실패' ? '공용 저장소 연결 실패' : '아직 저장된 기록이 없습니다.' }));
+    const sub = rows.filter((r) => r.record_date === '2026-12-08' || r.record_date === '2026-12-09');
+    node.append(el('h3', { text: '어제 대비 다시 계산' }));
+    if (comparison && comparison.state === 'comparable') {
+      const prev = rows.find((r) => r.record_date === comparison.previous_date), cur = lastRow();
+      node.append(el('p', { text: `${cur.record_date} 값 ${cur.normalized_value} − ${prev.record_date} 값 ${prev.normalized_value} = ${comparison.signed} ${cur.unit} → 화면 표시 "${deltaText()} 건"` }));
+    } else node.append(el('p', { class: 'note', text: '비교할 이전 날짜 기록이 아직 없습니다.' }));
+    if (sub.length === 2) node.append(el('p', { class: 'note', text: `2026-12-08 → 2026-12-09: ${sub[0].normalized_value} → ${sub[1].normalized_value} (${sub[1].normalized_value - sub[0].normalized_value >= 0 ? '+' : ''}${sub[1].normalized_value - sub[0].normalized_value} 건)` }));
+    const leg = legacyRows();
+    if (leg.length) node.append(el('h3', { text: '이 브라우저에 남아 있는 기존 기록 (읽기 전용)' }), table(['날짜', '값', '원천 시각', '조회 시각'], leg.map((r) => [r.day, r.value + ' 건', fmt(r.sourceTime), fmt(r.fetched)])));
+    openDialog('최근 이력 — 전체 보기', node);
+  });
+
+  $('openEvidence').addEventListener('click', async () => {
+    const node = el('div', {});
+    const j = lastLive;
+    if (!j || !j.reading) {
+      node.append(el('p', { text: liveStatus ? '이번 조회는 실패했습니다: stale · ' + liveStatus.error_code + ' — ' + (liveError || '') : '아직 조회 결과가 없습니다.' }));
+    } else {
+      const shown = String(headline().value);
+      const rawCount = Array.isArray(j.raw.incidents) ? j.raw.incidents.length : 'X';
+      const today = rows.find((r) => r.record_date === j.reading.record_date);
+      const checks = [
+        ['원자료 incidents 개수', rawCount],
+        ['정규화 값 normalized_value', j.reading.normalized_value + ' ' + j.reading.unit],
+        ['오늘 저장값 (' + j.reading.record_date + ')', today ? today.normalized_value + ' ' + today.unit + (today.locked ? ' 🔒 원본 보호' : '') : '저장 안 함'],
+        ['화면 표시값', shown + ' 건']
+      ];
+      const same = String(rawCount) === String(j.reading.normalized_value) && String(j.reading.normalized_value) === shown && (!today || today.normalized_value === j.reading.normalized_value);
+      node.append(el('h3', { text: '원자료 · 저장값 · 화면값 대조' }), table(['항목', '값'], checks),
+        el('p', { class: same ? 'ok' : 'ng', text: same ? '✓ 세 값이 일치합니다.' : '△ 값이 다릅니다 — 오늘 날짜가 보호된 원본 날짜이면 저장값은 바뀌지 않습니다.' }),
+        el('p', { class: 'note', text: '출처 시각(page.updated_at) ' + fmt(j.reading.source_time) + ' · 조회 시각 ' + fmt(j.reading.fetched_at) + ' · 기준 시간대 ' + j.reading.record_timezone + ' · 저장 처리: ' + (j.persisted && j.persisted.reason) }),
+        el('h3', { text: '수신 응답 (원자료, incident id·상태)' }), el('pre', { text: JSON.stringify(j.raw, null, 2) }),
+        el('h3', { text: '정규화 값 (live·replay 공통 형식)' }), el('pre', { text: JSON.stringify(j.reading, null, 2) }));
+      if (today) {
+        try {
+          const full = await getJSON('/api/records?date=' + today.record_date);
+          node.append(el('h3', { text: '저장된 일별 행' }), el('pre', { text: JSON.stringify(full.row, null, 2) }));
+        } catch (_) {}
+      }
+    }
+    node.append(el('p', {}, el('a', { href: T.LIVE.source_url, target: '_blank', rel: 'noopener noreferrer', text: '공식 원자료 열기 ↗' })));
+    openDialog('수신 응답 · 정규화 값 · 화면값 대조', node);
+  });
+
+  /* ---------------- 실험실: 공식 fixture 재생 ---------------- */
+  const fixtures = {};
+  async function fixture(id) {
+    if (!fixtures[id]) fixtures[id] = await getJSON('/official-fixtures/fixtures/' + T.FIXTURE_FILES[id]);
+    return fixtures[id];
+  }
+  let sim = T.emptyState(), simLog = [];
+  const LAB = [
+    { label: '느림', cls: '', id: 'T04-TIMEOUT', svg: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>' },
+    { label: '401/403', cls: 'purple', id: 'T04-AUTH-401', svg: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>' },
+    { label: '429', cls: 'purple', id: 'T04-RATE-429', svg: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>' },
+    { label: '오프라인', cls: 'red', id: 'T04-OFFLINE', svg: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/>' },
+    { label: '형식 변경', cls: '', id: 'T04-SCHEMA-BREAK', svg: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>' },
+    { label: '복구', cls: 'green', id: 'T04-RECOVER-D2', svg: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>' }
+  ];
+  for (const b of LAB) {
+    const btn = el('button', { type: 'button', class: 'control ' + b.cls, 'aria-label': b.label + ' 합성 시험 재생 (' + b.id + ')' });
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + b.svg + '</svg>';
+    btn.append(el('span', { text: b.label }));
+    btn.addEventListener('click', () => (b.id === 'T04-RECOVER-D2' ? runRecovery(btn) : runFailure(b.id, btn)));
+    $('tests').append(btn);
+  }
+  let labBusy = false;
+  async function play(ids, view) {
+    for (const id of ids) {
+      const fx = await fixture(id);
+      view && view.progress(id);
+      const before = T.clone(sim);
+      sim = await T.runFixture(sim, fx);
+      const chk = T.checkExpected(sim, fx.expected);
+      simLog.push({ id, status: sim.status, rows: sim.daily_readings.length, value: T.lastGood(sim) && T.lastGood(sim).normalized_value, ok: chk.ok, problems: chk.problems, newRow: sim.daily_readings.length > before.daily_readings.length });
+    }
+  }
+  async function guarded(btn, fn) {
+    if (labBusy) return; labBusy = true;
+    btn && btn.setAttribute('aria-busy', 'true');
+    try { await fn(); } catch (e) { openDialog('합성 시험 오류', el('p', { class: 'ng', text: '공식 시험 자료를 불러오지 못했습니다: ' + e.message })); }
+    finally { labBusy = false; btn && btn.removeAttribute('aria-busy'); }
+  }
+  function waitingView(title) {
+    const p = el('p', { class: 'note', text: '재생 준비 중…' });
+    openDialog(title, el('div', {}, p));
+    return { progress: (id) => { p.textContent = id + ' 재생 중… (느린 응답은 제한 시간 1.5초까지 기다립니다)'; } };
+  }
+  function reset() { sim = T.emptyState(); simLog = []; }
+  async function runFailure(id, btn) {
+    await guarded(btn, async () => {
+      reset();
+      const v = waitingView('장애 시뮬레이션 — ' + id);
+      await play([...T.SEQUENCES.baseline, id], v);
+      showSim('장애 시뮬레이션 — ' + id);
+    });
+  }
+  async function runRecovery(btn) {
+    await guarded(btn, async () => {
+      const v = waitingView('복구 시험 — T04-TIMEOUT 뒤 다시 시도');
+      if (!(sim.status && sim.status.freshness === 'stale')) { reset(); await play(['T04-NORMAL-D1-A', 'T04-NORMAL-D1-B', 'T04-TIMEOUT'], v); }
+      await play(['T04-RECOVER-D2'], v);
+      showSim('복구 결과 — T04-RECOVER-D2');
+    });
+  }
+  async function runSeq(ids, title, btn) { await guarded(btn, async () => { reset(); const v = waitingView(title); await play(ids, v); showSim(title); }); }
+
+  function showSim(title) {
+    const st = sim.status || { freshness: '—', error_code: '—' };
+    const lg = T.lastGood(sim);
+    const stale = st.freshness === 'stale';
+    const node = el('div', {});
+    node.append(el('p', {},
+      el('span', { class: 'chip ' + (stale ? 'stale' : 'fresh'), text: st.freshness }), ' ',
+      el('span', { class: 'chip ' + (st.error_code === 'none' ? 'none' : 'code'), text: 'error_code: ' + st.error_code })));
+    node.append(el('p', {}, '마지막 정상값 ', el('span', { class: 'big', text: lg ? lg.normalized_value + ' ' + lg.unit : '—' }), stale ? el('span', { class: 'chip stale', text: ' 오래된 값 ' }) : null, ' · 일별 행 ' + sim.daily_readings.length + '건'));
+    if (stale) {
+      const ra = sim.last_run && sim.last_run.retry_after_seconds;
+      node.append(el('p', { class: 'st-stale', text: '안내: ' + T.ERROR_TEXT[st.error_code] + (ra ? ' (Retry-After ' + ra + '초)' : '') }));
+      node.append(el('div', { class: 'row' }, el('button', { type: 'button', class: 'dbtn primary', text: '↻ 다시 시도 (T04-RECOVER-D2)', onclick: (e) => runRecovery(e.target) })));
+    }
+    if (sim.last_comparison && sim.last_comparison.state === 'comparable') node.append(el('p', { text: '전일 대비: ' + (sim.last_comparison.signed > 0 ? '+' : '') + sim.last_comparison.signed + ' ' + sim.last_comparison.unit + ' (저장된 두 값으로 재계산)' }));
+    node.append(el('h3', { text: '합성 일별 기록 (실제 기록과 분리)' }),
+      table(['record_id', 'record_date', '값', '처음 / 마지막 조회'], sim.daily_readings.map((r) => [r.record_id, r.record_date, r.normalized_value + ' ' + r.unit, fmt(r.first_fetched_at) + ' / ' + fmt(r.last_fetched_at)])));
+    node.append(el('h3', { text: '재생 순서와 공식 기대값 대조' }),
+      table(['fixture', '결과', '행', '저장값', '기대값 일치'], simLog.map((l) => [l.id, l.status.freshness + ' / ' + l.status.error_code + (l.newRow ? ' · 새 행' : ''), l.rows, l.value, l.ok ? el('span', { class: 'ok', text: '✓' }) : el('span', { class: 'ng', text: '✗ ' + l.problems.join(', ') })])));
+    node.append(el('div', { class: 'row' },
+      el('button', { type: 'button', class: 'dbtn', text: '정상 저장 시험 (D1-A → D1-B → D2)', onclick: (e) => runSeq(T.SEQUENCES.success, '정상·일별 저장 시험', e.target) }),
+      el('button', { type: 'button', class: 'dbtn', text: '같은 날 3회 성공 시험', onclick: (e) => runSeq(T.SEQUENCES.same_day_three, '같은 날 3회 성공 시험', e.target) }),
+      el('button', { type: 'button', class: 'dbtn', text: '합성 초기화', onclick: () => { reset(); showSim('합성 초기화 완료'); } })));
+    node.append(el('p', { class: 'note', text: '공식 공개 시험 자료(계약 1.1.0)의 합성 값만 사용합니다. 실제 Cloudflare 기록·공용 저장소에는 아무것도 쓰지 않습니다. 실제 조회와 같은 정규화·저장 함수(t04-core.js)를 씁니다.' }));
+    openDialog(title, node);
+  }
+
+  /* ---------------- 시작 ---------------- */
+  paintServices();
+  paintLive();
+  loadRecords().then(refreshLive);
+  loadServices();
+})();
