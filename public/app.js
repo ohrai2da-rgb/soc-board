@@ -68,10 +68,14 @@
   }
   for (const l of LABELS) {
     const [x1, y1, x2, y2] = l.box;
+    const veil = el('div', { class: 'tagveil', 'aria-hidden': 'true' });
+    Object.assign(veil.style, { left: pct(x1 - 4, W), top: pct(y1 - 4, H), width: pct(x2 - x1 + 8, W), height: pct(y2 - y1 + 8, H) });
+    $('spots').before(veil);
     const tag = el('div', { class: 'tagl tag-' + l.key, 'aria-hidden': 'true' });
     tag.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24">' + ICON[l.key] + '</svg>';
     tag.append(el('span', { text: l.text }));
-    Object.assign(tag.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
+    const k = 0.76, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, hw = (x2 - x1) * k / 2, hh = (y2 - y1) * k / 2;
+    Object.assign(tag.style, { left: pct(cx - hw, W), top: pct(cy - hh, H), width: pct(hw * 2, W), height: pct(hh * 2, H) });
     $('spots').before(tag);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
