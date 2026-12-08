@@ -61,7 +61,7 @@
     game: '<path fill="#1f2b73" d="M7.2 6h9.6C19.9 6 22 8.6 22 11.7c0 1.2-.3 2.3-.7 3.3l-.8 1.9c-.7 1.6-2.7 2-3.9.8L14.9 16H9.1l-1.7 1.7c-1.2 1.2-3.2.8-3.9-.8l-.8-1.9C2.3 14 2 12.9 2 11.7 2 8.6 4.1 6 7.2 6z"/><rect x="5.6" y="10.3" width="4.2" height="1.4" rx=".5" fill="#fff"/><rect x="7" y="8.9" width="1.4" height="4.2" rx=".5" fill="#fff"/><circle cx="15.6" cy="10.2" r="1.15" fill="#ffd34d"/><circle cx="17.9" cy="12.2" r="1.15" fill="#ff6fa8"/><circle cx="15.6" cy="12.9" r="1.15" fill="#6fe3ff"/>',
     msg: '<path fill="#2f7de1" d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4.5 3.5V17H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/>',
     cloud: '<path fill="#4cc3f2" d="M7 19h10.5a4.5 4.5 0 0 0 .7-8.95A6.5 6.5 0 0 0 5.7 9.2 4.9 4.9 0 0 0 7 19z"/>',
-    dev: '<path fill="none" stroke="#2b6fe0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    dev: '<path fill="none" stroke="#2b6fe0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.8 5l-3.6 14"/>',
     sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
   };
   const LBLS = [
@@ -79,6 +79,10 @@
     // 배경 그림의 빈 흰 말풍선 안쪽에 글자와 아이콘을 넣는다
     Object.assign(n.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
     $('spots').before(n);
+    // 캐릭터에 마우스를 올리면 이 말풍선 테두리도 함께 네온으로 빛나게 할 틀
+    const glow = el('div', { class: 'bubglow bub-' + l.key, 'aria-hidden': 'true' });
+    Object.assign(glow.style, { left: pct(x1 - 11, W), top: pct(y1 - 10, H), width: pct(x2 - x1 + 22, W), height: pct(y2 - y1 + 20, H) });
+    $('spots').before(glow);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
   function worst(ids) { return ids.map((i) => svc[i].state).sort((a, b) => rank[b] - rank[a])[0]; }
