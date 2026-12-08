@@ -30,7 +30,7 @@
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
 
-  /* 캐릭터 위치 (room-v3.webp 1774×529 기준 픽셀 → %) */
+  /* 캐릭터 위치 (room-v4.webp 1774×529 기준 픽셀 → %) */
   const W = 1774, H = 529;
   const CHARS = [
     { key: 'game', cut: [330, 90, 566, 281], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
@@ -56,7 +56,7 @@
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
   }
-  /* 그림 속 이름표 글자가 깨져 보여서, 흰 말풍선 안쪽에 같은 모양의 선명한 글자를 겹친다 */
+  /* 배경 그림의 빈 말풍선 안에 선명한 글자와 아이콘을 넣는다 */
   const LBL_ICON = {
     game: '<path fill="#1f2b73" d="M7.2 6h9.6C19.9 6 22 8.6 22 11.7c0 1.2-.3 2.3-.7 3.3l-.8 1.9c-.7 1.6-2.7 2-3.9.8L14.9 16H9.1l-1.7 1.7c-1.2 1.2-3.2.8-3.9-.8l-.8-1.9C2.3 14 2 12.9 2 11.7 2 8.6 4.1 6 7.2 6z"/><rect x="5.6" y="10.3" width="4.2" height="1.4" rx=".5" fill="#fff"/><rect x="7" y="8.9" width="1.4" height="4.2" rx=".5" fill="#fff"/><circle cx="15.6" cy="10.2" r="1.15" fill="#ffd34d"/><circle cx="17.9" cy="12.2" r="1.15" fill="#ff6fa8"/><circle cx="15.6" cy="12.9" r="1.15" fill="#6fe3ff"/>',
     msg: '<path fill="#2f7de1" d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4.5 3.5V17H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/>',
@@ -65,21 +65,19 @@
     sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
   };
   const LBLS = [
-    { key: 'game', text: '게임', box: [344, 59, 473, 103], tail: 408 },
-    { key: 'msg', text: '메신저', box: [577, 73, 705, 118], tail: 624 },
-    { key: 'cloud', text: '클라우드', box: [1270, 59, 1418, 104], tail: 1336 },
-    { key: 'dev', text: '개발', box: [310, 268, 446, 312], tail: 388 },
-    { key: 'sec', text: '인터넷·보안', box: [1279, 268, 1478, 312], tail: 1368 }
+    { key: 'game', text: '게임', box: [342, 55, 480, 95] },
+    { key: 'msg', text: '메신저', box: [575, 68, 705, 113] },
+    { key: 'cloud', text: '클라우드', box: [1265, 51, 1420, 94] },
+    { key: 'dev', text: '개발', box: [308, 263, 455, 307] },
+    { key: 'sec', text: '인터넷·보안', box: [1277, 262, 1477, 307] }
   ];
   for (const l of LBLS) {
     const [x1, y1, x2, y2] = l.box;
     const n = el('div', { class: 'lbl', 'aria-hidden': 'true' });
     n.innerHTML = '<svg viewBox="0 0 ' + (l.key === 'sec' ? 48 : 24) + ' 24" class="' + (l.key === 'sec' ? 'wide' : '') + '">' + LBL_ICON[l.key] + '</svg>';
     n.append(el('span', { text: l.text }));
-    // 그림 속 말풍선(흰 바탕+파란 테두리+꼬리)을 통째로 덮도록 조금 크게 그린다
-    const px1 = x1 - 5, py1 = y1 - 5, px2 = x2 + 5, py2 = y2 + 5;
-    Object.assign(n.style, { left: pct(px1, W), top: pct(py1, H), width: pct(px2 - px1, W), height: pct(py2 - py1, H) });
-    n.style.setProperty('--tail', ((l.tail - px1) / (px2 - px1) * 100) + '%');
+    // 배경 그림의 빈 흰 말풍선 안쪽에 글자와 아이콘을 넣는다
+    Object.assign(n.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
     $('spots').before(n);
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
