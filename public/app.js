@@ -419,6 +419,73 @@
     openDialog(title, node);
   }
 
+  /* ---------------- 상단 카드: 누르면 설명 팝업 ---------------- */
+  function svcTable(filter) {
+    const list = SERVICES.map((s, i) => ({ s, v: svc[i] })).filter(filter || (() => true));
+    if (!list.length) return el('p', { class: 'note', text: '해당하는 서비스가 없어요.' });
+    return table(['서비스', '공식 상태', '설명', '출처 시각'], list.map(({ s, v }) => [
+      el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.name + ' ↗' }),
+      el('span', { class: v.state === 'good' ? 'ok' : v.state === 'muted' ? 'note' : 'ng', text: v.label }), v.desc || '—', fmt(v.updated)]));
+  }
+  function incidentsTable(onlyMonitoring) {
+    const inc = live && live.raw && Array.isArray(live.raw.incidents) ? live.raw.incidents : null;
+    if (!inc) return el('p', { class: 'note', text: '아직 실제 조회 결과가 없어요. 「내역 조회」를 눌러 주세요.' });
+    const list = onlyMonitoring ? inc.filter((x) => x.status === 'monitoring') : inc;
+    if (!list.length) return el('p', { class: 'note', text: onlyMonitoring ? '지금 조치 후 모니터링 단계인 장애는 없어요.' : '지금 미해결 장애가 없어요.' });
+    const ko = { investigating: '원인 조사 중', identified: '원인 확인', monitoring: '조치 후 모니터링', update: '업데이트' };
+    return table(['장애 ID', '진행 단계'], list.map((x) => [x.id, (ko[x.status] || x.status) + ' (' + x.status + ')']));
+  }
+  const srcNote = (t) => el('p', { class: 'note', text: t });
+  const CARD_INFO = [
+    { title: '보안관제센터 (Security Operations Center)', body: () => {
+      const unk = svc.filter((x) => x.state === 'muted').length;
+      return [el('p', { text: '「나만 안 되는 거야?」는 자주 쓰는 온라인 서비스가 지금 정말 장애인지, 공식 상태 페이지의 공개 데이터로 확인하는 정보판이에요.' }),
+        el('p', {}, '미확인 ', el('b', { text: unk + '곳' }), ' — 공식 상태를 아직 받지 못했거나 받기에 실패한 서비스 수예요.'),
+        svcTable(), srcNote('데이터: GitHub · Vercel · Discord · Cloudflare · Epic Games 공식 상태 API (/api/v2/status.json). 로그인·개인정보 없이 누구나 볼 수 있는 공개 정보예요.')];
+    } },
+    { title: '신규 이벤트 — Cloudflare 미해결 장애', body: () => {
+      const h = headline();
+      return [el('p', {}, '지금 값 ', el('b', { text: h ? h.value + ' 건' : '—' }), liveStatus ? ' · ' + liveStatus.freshness + ' / ' + liveStatus.error_code : ''),
+        el('p', { text: 'Cloudflare 공식 상태 페이지에 아직 해결되지 않은 장애(incident)가 몇 건 올라와 있는지 세어요. 이 과제의 실제 관측값이며, 하루에 한 행씩 공용 저장소에 저장돼요.' }),
+        incidentsTable(false),
+        srcNote('원천: ' + T.LIVE.source_url + ' · 값 = incidents 개수 · 단위 건 · 기준 시간대 Asia/Seoul · 출처 시각 ' + fmt(h && h.source) + ' · 조회 시각 ' + fmt(h && h.fetched))];
+    } },
+    { title: '위험 이벤트 — 주의가 필요한 서비스', body: () => [
+      el('p', { text: '5개 서비스 중 공식 상태가 「일부 지연·점검 중·일부 장애·중대 장애」인 곳의 수예요. 정상이 아닌 곳을 모두 세요.' }),
+      svcTable((x) => x.v.state === 'warn' || x.v.state === 'bad'),
+      srcNote('공식 표시값(indicator) 기준: minor·maintenance → 주의, major·critical → 장애')] },
+    { title: '고위험 알림 — 장애 중인 서비스', body: () => [
+      el('p', { text: '5개 서비스 중 공식 상태가 「일부 장애(major)」 또는 「중대 장애(critical)」인 곳만 세요. 위험 이벤트 가운데 더 심각한 경우예요.' }),
+      svcTable((x) => x.v.state === 'bad')] },
+    { title: '조치 완료 — 조치 후 모니터링 단계', body: () => [
+      el('p', { text: 'Cloudflare 미해결 장애 가운데, 조치를 마치고 정상인지 지켜보는 「monitoring」 단계에 있는 건수예요. 완전히 해결되면 미해결 목록에서 빠져요.' }),
+      incidentsTable(true)] },
+    { title: '가용성 — 정상 서비스 비율', body: () => {
+      const good = svc.filter((x) => x.state === 'good').length;
+      return [el('p', {}, '5개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / 5 * 100) + '%' })),
+        el('p', { class: 'note', text: '계산: 정상 서비스 수 ÷ 5 × 100. 공식 상태 페이지의 「가동률(uptime)」 수치가 아니라, 지금 이 순간 정상인 서비스의 비율이에요.' }),
+        svcTable()];
+    } },
+    { title: '서비스 현황 — 정상 / 주의', body: () => [
+      el('p', { text: '5개 서비스를 정상과 주의(지연·점검·장애)로 나눈 개수예요. 아래에서 서비스마다 공식 상태와 설명을 볼 수 있어요.' }), svcTable()] },
+    { title: '운영자 · 센터장 — 지금 데이터 상태', body: () => {
+      const st = liveStatus;
+      return [el('p', {}, '지금 상태 ', st ? el('span', { class: 'chip ' + st.freshness, text: st.freshness + ' · ' + st.error_code }) : '조회 중'),
+        el('p', { text: '「정상 운영」은 방금 공식 원천에서 값을 제대로 받아 온 상태(fresh)예요. 「오래된 값」은 이번 조회가 실패해서, 마지막으로 받은 정상값을 그대로 보여 주는 상태(stale)예요. 실패해도 저장된 값은 지우지 않아요.' }),
+        st && st.freshness === 'stale' ? el('p', { class: 'st-stale', text: '안내: ' + (liveError || T.ERROR_TEXT[st.error_code]) }) : null,
+        srcNote('오른쪽 「내역 조회」를 누르면 지금 다시 조회해요. 실패 상황은 아래 「장애 시뮬레이션」에서 공식 시험 자료로 직접 재현해 볼 수 있어요.')];
+    } }
+  ];
+  document.querySelectorAll('.top > .card').forEach((card, i) => {
+    const info = CARD_INFO[i]; if (!info) return;
+    card.classList.add('clickable');
+    card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', info.title + ' — 설명 보기');
+    const open = (e) => { if (e.target.closest('#refresh')) return; openDialog(info.title, el('div', {}, ...info.body().filter(Boolean))); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#refresh')) { e.preventDefault(); open(e); } });
+  });
+
   /* ---------------- 시작 ---------------- */
   paintServices();
   paintLive();

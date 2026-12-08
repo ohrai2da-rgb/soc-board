@@ -52,6 +52,9 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
 .opcard>div{display:grid;grid-template-rows:calc(var(--u)*26) calc(var(--u)*32);row-gap:calc(var(--u)*6);justify-items:center;flex:1}
 .opcard .kh{font-size:calc(var(--u)*18)}
 
+.card.clickable{cursor:pointer;transition:box-shadow .15s,border-color .15s,transform .15s}
+.card.clickable:hover,.card.clickable:focus-visible{border-color:#b8f7ff;box-shadow:0 0 calc(var(--u)*12) #5ff0ff,0 0 calc(var(--u)*3) #fff,inset 0 0 calc(var(--u)*12) #1fb1ec55;outline:none;transform:translateY(calc(var(--u)*-1))}
+
 /* ---------- 서버실 ---------- */
 .room{position:absolute;left:calc(var(--u)*48);top:calc(var(--u)*132);width:calc(var(--u)*1576);height:calc(var(--u)*470);border-radius:calc(var(--u)*12);overflow:hidden;box-shadow:0 0 calc(var(--u)*10) #2bc7f0aa;border:calc(var(--u)*2) solid #49d8ff}
 .room img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
