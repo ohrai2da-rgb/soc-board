@@ -49,12 +49,6 @@
     Object.assign(b.style, { left: pct(x1, W), top: pct(y1, H), width: pct(x2 - x1, W), height: pct(y2 - y1, H) });
     b.dataset.key = c.key;
     $('spots').append(b);
-    if (c.badge) {
-      const bd = el('span', { class: 'badge', 'aria-hidden': 'true' }, el('i'), el('span', { text: '확인 중' }));
-      Object.assign(bd.style, { left: pct(c.badge[0], W), top: pct(c.badge[1], H) });
-      $('spots').append(bd);
-      badges[c.key] = bd;
-    }
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
   }
   const rank = { bad: 3, warn: 2, muted: 1, good: 0 };
@@ -90,8 +84,9 @@
     const n = (s) => svc.filter((x) => x.state === s).length;
     const good = n('good'), warn = n('warn'), bad = n('bad'), unk = 5 - good - warn - bad;
     $('kUnknown').textContent = unk;
-    $('kBad').textContent = bad;
-    $('kGood').textContent = good + '/5';
+    $('kBad').textContent = unk === 5 ? '—' : bad;
+    $('kRisk').textContent = unk === 5 ? '—' : warn + bad;
+    $('kAvail').textContent = unk === 5 ? '—' : Math.round(good / 5 * 100) + '%';
     $('kSvc').textContent = '정상 ' + good + ' / 주의 ' + (warn + bad);
     paintBadges();
   }
@@ -114,12 +109,13 @@
     const h = headline();
     $('kValue').replaceChildren(h ? h.value : '—', el('span', { class: 'unit', text: '건' }));
     const d = deltaText();
-    $('kDelta').replaceChildren(d, d === '기록 부족' ? '' : el('span', { class: 'unit', text: '건' }));
-    if (d === '기록 부족') $('kDelta').style.fontSize = 'calc(var(--u)*20)'; else $('kDelta').style.fontSize = '';
-    const fr = $('kFresh');
-    if (!liveStatus) { fr.textContent = '조회 중'; fr.className = 'kv mid'; }
-    else if (liveStatus.freshness === 'fresh') { fr.textContent = 'fresh'; fr.className = 'kv mid good'; }
-    else { fr.textContent = 'stale'; fr.className = 'kv mid warn'; }
+    $('kDelta').textContent = d === '기록 부족' ? '기록 부족 (저장된 이전 날짜 없음)' : d + ' 건' + (comparison && comparison.previous_date ? ' (' + comparison.previous_date + ' → ' + lastRow().record_date + ')' : '');
+    const done = live && live.raw && Array.isArray(live.raw.incidents) ? live.raw.incidents.filter((x) => x.status === 'monitoring').length : null;
+    $('kDone').replaceChildren(done == null ? '—' : done, done == null ? '' : el('span', { class: 'unit', text: '건' }));
+    const op = $('kOp');
+    if (!liveStatus) { op.textContent = '센터장 · 조회 중'; op.className = 'kv small'; }
+    else if (liveStatus.freshness === 'fresh') { op.textContent = '센터장 · 정상 운영'; op.className = 'kv small good'; }
+    else { op.textContent = '센터장 · 오래된 값'; op.className = 'kv small warn'; }
     $('fetchedTime').textContent = fmt(h && h.fetched);
     $('sourceTime').textContent = fmt(h && h.source);
     $('lastValue').textContent = h ? h.value + ' 건 · ' + fmt(h.fetched) + (h.stale ? ' (오래된 값)' : '') : '—';
