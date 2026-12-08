@@ -65,11 +65,11 @@
     sec: '<circle cx="11" cy="12" r="9" fill="none" stroke="#2b6fe0" stroke-width="2"/><path fill="none" stroke="#2b6fe0" stroke-width="1.8" d="M2 12h18M11 3c-3.2 5-3.2 13 0 18M11 3c3.2 5 3.2 13 0 18M4 7.5h14M4 16.5h14"/><path fill="#ffc83d" d="M37 2l9 3.4v6.8c0 5.6-3.8 9.4-9 11.2-5.2-1.8-9-5.6-9-11.2V5.4z"/><path fill="#2b6fe0" d="M37 5.5l6 2.3v4.4c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V7.8z"/><path fill="#fff" d="M36 9h2v2.2h2.2v2H38v2.2h-2v-2.2h-2.2v-2H36z"/>'
   };
   const LBLS = [
-    { key: 'game', text: '게임', box: [342, 55, 480, 95] },
-    { key: 'msg', text: '메신저', box: [575, 68, 705, 113] },
-    { key: 'cloud', text: '클라우드', box: [1265, 51, 1420, 94] },
-    { key: 'dev', text: '개발', box: [308, 263, 455, 307] },
-    { key: 'sec', text: '인터넷·보안', box: [1277, 262, 1477, 307] }
+    { key: 'game', text: '게임', box: [342, 56, 480, 96] },
+    { key: 'msg', text: '메신저', box: [575, 73, 705, 110] },
+    { key: 'cloud', text: '클라우드', box: [1265, 56, 1420, 96] },
+    { key: 'dev', text: '개발', box: [308, 266, 455, 308] },
+    { key: 'sec', text: '인터넷·보안', box: [1277, 265, 1477, 307] }
   ];
   for (const l of LBLS) {
     const [x1, y1, x2, y2] = l.box;

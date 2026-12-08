@@ -67,6 +67,7 @@ svg.ic,.gear,.doc,.refresh svg{fill:none;stroke:currentColor;stroke-width:2;stro
   50%{filter:brightness(1.14) var(--o) drop-shadow(0 0 .6cqw #7dfcff) drop-shadow(0 0 1.4cqw #00e5ff) drop-shadow(0 0 2.6cqw #18b4ff)}}
 .lbl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.45cqw;pointer-events:none;z-index:1;
   color:#101626;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:800;font-size:1.3cqw;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.lbl span{display:block;line-height:1;transform:translateY(-.02em)}
 .lbl svg{width:1.75cqw;height:1.75cqw;flex:none}
 .lbl.lbl-msg svg{width:1.3cqw;height:1.3cqw}
 .lbl svg.wide{width:3.5cqw}
