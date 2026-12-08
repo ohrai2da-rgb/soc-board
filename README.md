@@ -12,7 +12,7 @@ SKT ALEPH 과제 T04 「오늘의 진짜 정보판 — 데이터가 안 올 때�
 | 경로 | 역할 |
 |---|---|
 | `public/index.html`, `public/style.css`, `public/app.js` | 화면 (최종 디자인 1672×941 비율, PC 한 화면 고정) |
-| `public/room-v2.webp` | 중앙 서버실 그림(학생이 고른 새 배경의 가운데 띠, 1671×461). 캐릭터 5명 + 센터장 클릭 영역은 `app.js`의 `CHARS` 좌표 |
+| `public/room-v3.webp` | 중앙 서버실 그림(학생이 고른 새 배경의 가운데 띠, 1774×489). 캐릭터 5명 + 센터장 클릭 영역은 `app.js`의 `CHARS` 좌표 |
 | `public/t04-core.js` | **live와 replay가 함께 쓰는** 정규화·검증·일별 upsert·전일 대비·오류 분류 |
 | `public/official-fixtures/` | 공식 공개 시험 자료 원본(계약 v2.0.0 / fixture 1.1.0). 수정 없음, `asset-manifest.json` SHA-256 17/17 일치 |
 | `api/live.js` | 실제 조회 → 정규화 → 공용 저장소 upsert (`signal_id + record_date` 당 객체 1개) |
