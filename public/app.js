@@ -1,5 +1,5 @@
 /* 나만 안 되는 거야? — 화면 동작
- * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 6곳 상태)
+ * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 9곳 상태)
  * 실험실: 공식 fixture 9개를 t04-core.js의 같은 정규화·저장 함수로 재생 (메모리 안에서만, 실제 기록과 분리)
  * 기존 브라우저 기록(localStorage 'soc-real-v1')은 읽기만 한다. 쓰기·삭제하지 않는다.
  */
@@ -477,7 +477,7 @@
       const unk = svc.filter((x) => x.state === 'muted').length;
       return [el('p', { text: '「나만 안 되는 거야?」는 자주 쓰는 온라인 서비스가 지금 정말 장애인지, 공식 상태 페이지의 공개 데이터로 확인하는 정보판이에요.' }),
         el('p', {}, '미확인 ', el('b', { text: unk + '곳' }), ' — 공식 상태를 아직 받지 못했거나 받기에 실패한 서비스 수예요.'),
-        svcTable(), srcNote('데이터: GitHub · Vercel · Discord · Cloudflare · Epic Games 공식 상태 API (/api/v2/status.json). 로그인·개인정보 없이 누구나 볼 수 있는 공개 정보예요.')];
+        svcTable(), srcNote('데이터: ' + SERVICES.map((s) => s.name).join(' · ') + ' 공식 상태 (/api/v2/status.json, 카카오는 공식 상태 API). 로그인·개인정보 없이 누구나 볼 수 있는 공개 정보예요.')];
     } },
     { title: '신규 이벤트 — Cloudflare 미해결 장애', body: () => {
       const h = headline();
@@ -499,7 +499,7 @@
     { title: '가용성 — 정상 서비스 비율', body: () => {
       const good = svc.filter((x) => x.state === 'good').length;
       return [el('p', {}, SERVICES.length + '개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / SERVICES.length * 100) + '%' })),
-        el('p', { class: 'note', text: '계산: 정상 서비스 수 ÷ 5 × 100. 공식 상태 페이지의 「가동률(uptime)」 수치가 아니라, 지금 이 순간 정상인 서비스의 비율이에요.' }),
+        el('p', { class: 'note', text: '계산: 정상 서비스 수 ÷ ' + SERVICES.length + ' × 100. 공식 상태 페이지의 「가동률(uptime)」 수치가 아니라, 지금 이 순간 정상인 서비스의 비율이에요.' }),
         svcTable()];
     } },
     { title: '서비스 현황 — 정상 / 주의', body: () => [
