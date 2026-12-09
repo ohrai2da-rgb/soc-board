@@ -453,9 +453,13 @@
     }
     if (sim.last_comparison && sim.last_comparison.state === 'comparable') node.append(el('p', { text: '전일 대비: ' + (sim.last_comparison.signed > 0 ? '+' : '') + sim.last_comparison.signed + ' ' + sim.last_comparison.unit + ' (저장된 두 값으로 재계산)' }));
     node.append(el('h3', { text: '합성 일별 기록 (실제 기록과 분리)' }),
+      el('p', { class: 'note', text: '날짜별로 저장된 값이에요. 같은 날은 한 줄로 갱신되고 다음 날은 새 줄이 생겨요. 위의 「전일 대비」는 이 표의 마지막 두 날짜 값의 차이예요.' }),
       table(['record_id', 'record_date', '값', '처음 / 마지막 조회'], sim.daily_readings.map((r) => [r.record_id, r.record_date, r.normalized_value + ' ' + r.unit, fmt(r.first_fetched_at) + ' / ' + fmt(r.last_fetched_at)])));
     node.append(el('h3', { text: '재생 순서와 공식 기대값 대조' }),
+      el('p', { class: 'note', text: '일종의 채점표예요. 넣은 상황마다 나온 결과가 과제에서 정해 준 정답(기대값)과 같은지 한 줄씩 확인해요. 「기대값 일치」가 모두 ✓이면 규칙대로 동작한 거예요.' }),
       table(['fixture', '결과', '행', '저장값', '기대값 일치'], simLog.map((l) => [l.id, l.status.freshness + ' / ' + l.status.error_code + (l.newRow ? ' · 새 행' : ''), l.rows, l.value, l.ok ? el('span', { class: 'ok', text: '✓' }) : el('span', { class: 'ng', text: '✗ ' + l.problems.join(', ') })])));
+    node.append(el('h3', { text: '직접 더 해 보기' }),
+      el('p', { class: 'note', text: '정상 저장 시험 = 날짜별로 제대로 저장되는지(같은 날 1줄→다음 날 새 줄) · 같은 날 3회 = 같은 날 여러 번 받아도 한 줄로만 갱신되는지 · 합성 초기화 = 쌓인 연습값을 비우기(실제 기록엔 영향 없음).' }));
     node.append(el('div', { class: 'row' },
       el('button', { type: 'button', class: 'dbtn', text: '정상 저장 시험 (D1-A → D1-B → D2)', onclick: (e) => runSeq(T.SEQUENCES.success, '정상·일별 저장 시험', e.target) }),
       el('button', { type: 'button', class: 'dbtn', text: '같은 날 3회 성공 시험', onclick: (e) => runSeq(T.SEQUENCES.same_day_three, '같은 날 3회 성공 시험', e.target) }),
