@@ -19,14 +19,17 @@
     return n;
   };
 
-  /* ---------------- 서비스 6곳 (/api/status: Statuspage 5곳 + 카카오 API 상태) ---------------- */
+  /* ---------------- 서비스 9곳 (/api/status: Statuspage 8곳 + 카카오 API 상태) ---------------- */
   const SERVICES = [
     { name: 'GitHub', url: 'https://www.githubstatus.com' },
     { name: 'Vercel', url: 'https://www.vercel-status.com' },
     { name: 'Discord', url: 'https://discordstatus.com' },
     { name: 'Cloudflare', url: 'https://www.cloudflarestatus.com' },
     { name: 'Epic Games', url: 'https://status.epicgames.com' },
-    { name: '카카오톡(카카오 API)', url: 'https://developers.kakao.com/status' }
+    { name: '카카오톡(카카오 API)', url: 'https://developers.kakao.com/status' },
+    { name: 'ChatGPT(OpenAI)', url: 'https://status.openai.com' },
+    { name: 'Notion', url: 'https://www.notion-status.com' },
+    { name: 'Zoom', url: 'https://status.zoom.us' }
   ];
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
@@ -35,11 +38,11 @@
   const W = 1774, H = 529;
   const CHARS = [
     { key: 'game', cut: [340, 93, 564, 288], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2, 5], box: [560, 64, 756, 287], text: '메신저 담당 — Discord와 카카오톡(카카오 로그인·메시지 API) 공식 상태를 봅니다.' },
+    { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2, 5, 8], box: [560, 64, 756, 287], text: '메신저 담당 — Discord, 카카오톡(카카오 로그인·메시지 API), Zoom 공식 상태를 봅니다.' },
     { key: 'cloud', cut: [1176, 88, 1402, 270], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', cut: [266, 300, 587, 510], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'dev', cut: [266, 300, 587, 510], name: '개발', ids: [0, 1, 6, 7], box: [275, 259, 582, 495], text: '개발 담당 — GitHub, Vercel, ChatGPT(OpenAI), Notion 공식 상태를 봅니다.' },
     { key: 'sec', cut: [1180, 300, 1490, 510], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4, 5], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 여섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4, 5, 6, 7, 8], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 아홉 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
@@ -415,11 +418,21 @@
   }
   async function runSeq(ids, title, btn) { await guarded(btn, async () => { reset(); const v = waitingView(title); await play(ids, v); showSim(title); }); }
 
+  const SCEN = {
+    timeout: ['느림 (응답 지연)', '외부 상태 API가 제한 시간(1.5초) 안에 답하지 않는 상황이에요. 새 값을 저장하지 않고 마지막 정상값을 그대로 지킵니다.'],
+    auth: ['401 / 403 (접근 거절)', '외부 데이터 원천이 접근을 거절한 상황이에요. 이 사이트 로그인과는 무관하며, 역시 마지막 정상값을 지킵니다.'],
+    rate_limit: ['429 (호출 제한)', '너무 자주 불러 외부 원천이 잠시 막은 상황이에요. 안내된 시간만큼 기다렸다가 다시 시도하면 됩니다.'],
+    offline: ['오프라인 (연결 끊김)', '네트워크가 끊겨 아예 연결되지 않는 상황이에요. 화면은 마지막 정상값을 유지합니다.'],
+    schema_error: ['형식 변경 (구조 바뀜)', '외부 응답의 구조가 바뀌어 값을 읽을 수 없는 상황이에요. 잘못된 값을 저장하지 않고 건너뜁니다.'],
+    none: ['정상 수신', '값을 정상적으로 받아 일별 기록으로 저장한 상태예요. 「복구」 버튼은 장애 뒤 다시 정상이 되는 과정을 보여줍니다.']
+  };
   function showSim(title) {
     const st = sim.status || { freshness: '—', error_code: '—' };
     const lg = T.lastGood(sim);
     const stale = st.freshness === 'stale';
     const node = el('div', {});
+    const sc = SCEN[st.error_code] || SCEN.none;
+    node.append(el('div', { class: 'scen' }, el('b', { text: '이 시험: ' + sc[0] }), el('span', { text: sc[1] })));
     node.append(el('p', {},
       el('span', { class: 'chip ' + (stale ? 'stale' : 'fresh'), text: st.freshness }), ' ',
       el('span', { class: 'chip ' + (st.error_code === 'none' ? 'none' : 'code'), text: 'error_code: ' + st.error_code })));
@@ -474,23 +487,23 @@
         srcNote('원천: ' + T.LIVE.source_url + ' · 값 = incidents 개수 · 단위 건 · 기준 시간대 Asia/Seoul · 출처 시각 ' + fmt(h && h.source) + ' · 조회 시각 ' + fmt(h && h.fetched))];
     } },
     { title: '위험 이벤트 — 주의가 필요한 서비스', body: () => [
-      el('p', { text: '6개 서비스 중 공식 상태가 「일부 지연·점검 중·일부 장애·중대 장애」인 곳의 수예요. 정상이 아닌 곳을 모두 세요.' }),
+      el('p', { text: SERVICES.length + '개 서비스 중 공식 상태가 「일부 지연·점검 중·일부 장애·중대 장애」인 곳의 수예요. 정상이 아닌 곳을 모두 세요.' }),
       svcTable((x) => x.v.state === 'warn' || x.v.state === 'bad'),
       srcNote('공식 표시값(indicator) 기준: minor·maintenance → 주의, major·critical → 장애')] },
     { title: '고위험 알림 — 장애 중인 서비스', body: () => [
-      el('p', { text: '6개 서비스 중 공식 상태가 「일부 장애(major)」 또는 「중대 장애(critical)」인 곳만 세요. 위험 이벤트 가운데 더 심각한 경우예요.' }),
+      el('p', { text: SERVICES.length + '개 서비스 중 공식 상태가 「일부 장애(major)」 또는 「중대 장애(critical)」인 곳만 세요. 위험 이벤트 가운데 더 심각한 경우예요.' }),
       svcTable((x) => x.v.state === 'bad')] },
     { title: '조치 완료 — 조치 후 모니터링 단계', body: () => [
       el('p', { text: 'Cloudflare 미해결 장애 가운데, 조치를 마치고 정상인지 지켜보는 「monitoring」 단계에 있는 건수예요. 완전히 해결되면 미해결 목록에서 빠져요.' }),
       incidentsTable(true)] },
     { title: '가용성 — 정상 서비스 비율', body: () => {
       const good = svc.filter((x) => x.state === 'good').length;
-      return [el('p', {}, '6개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / SERVICES.length * 100) + '%' })),
+      return [el('p', {}, SERVICES.length + '개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / SERVICES.length * 100) + '%' })),
         el('p', { class: 'note', text: '계산: 정상 서비스 수 ÷ 5 × 100. 공식 상태 페이지의 「가동률(uptime)」 수치가 아니라, 지금 이 순간 정상인 서비스의 비율이에요.' }),
         svcTable()];
     } },
     { title: '서비스 현황 — 정상 / 주의', body: () => [
-      el('p', { text: '6개 서비스를 정상과 주의(지연·점검·장애)로 나눈 개수예요. 아래에서 서비스마다 공식 상태와 설명을 볼 수 있어요.' }), svcTable()] },
+      el('p', { text: SERVICES.length + '개 서비스를 정상과 주의(지연·점검·장애)로 나눈 개수예요. 아래에서 서비스마다 공식 상태와 설명을 볼 수 있어요.' }), svcTable()] },
     { title: '운영자 · 센터장 — 지금 데이터 상태', body: () => {
       const st = liveStatus;
       return [el('p', {}, '지금 상태 ', st ? el('span', { class: 'chip ' + st.freshness, text: st.freshness + ' · ' + st.error_code }) : '조회 중'),

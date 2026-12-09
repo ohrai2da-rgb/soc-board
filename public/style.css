@@ -196,3 +196,6 @@ dialog[open]{display:flex;flex-direction:column}
   .mobileNav button{background:#0b2f60;border:1px solid #63e6ff;border-radius:8px;padding:9px 4px;font-weight:800;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.scen{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:9px 12px;border-radius:9px;background:rgba(61,245,154,.1);border:1px solid rgba(61,245,154,.32)}
+.scen b{color:#aef7d2;font-size:13px}
+.scen span{color:#cfe3ff;font-size:12px;line-height:1.5}
