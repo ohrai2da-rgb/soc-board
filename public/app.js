@@ -33,11 +33,11 @@
   /* 캐릭터 위치 (room-v4.webp 1774×529 기준 픽셀 → %) */
   const W = 1774, H = 529;
   const CHARS = [
-    { key: 'game', cut: [330, 90, 566, 281], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', cut: [555, 108, 766, 297], name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
-    { key: 'cloud', cut: [1175, 90, 1430, 279], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
-    { key: 'dev', cut: [265, 295, 595, 505], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
-    { key: 'sec', cut: [1180, 295, 1502, 507], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
+    { key: 'game', cut: [340, 93, 564, 288], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
+    { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'cloud', cut: [1176, 88, 1402, 270], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
+    { key: 'dev', cut: [266, 300, 587, 510], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
+    { key: 'sec', cut: [1180, 300, 1490, 510], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
     { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
