@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23061530%22 stroke=%22%233df59a%22 stroke-width=%225%22/%3E%3Cpath d=%22M32 14l14 6v10c0 10-6 16-14 20-8-4-14-10-14-20V20z%22 fill=%22%233df59a%22/%3E%3C/svg%3E">
 <link rel="preload" href="/room-v4.webp" as="image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/style.css?v=20261209x">
+<link rel="stylesheet" href="/style.css?v=20261209y">
 </head>
 <body>
 <main class="stage" id="stage">
@@ -21,14 +21,14 @@
         <div class="brandtext">
           <h1>보안관제센터</h1>
           <p class="sub">(Security Operations Center)</p>
-          <p class="unk"><span class="sq"></span>미확인 <b id="kUnknown">13곳</b></p>
+          <p class="unk"><span class="sq"></span>미확인 <b id="kUnknown">17곳</b></p>
         </div>
       </div>
       <div class="card kpi" title="Cloudflare 공식 상태 API의 미해결 장애 수 (실제 조회값)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" /></svg>신규 이벤트</p><p class="kv" id="kValue">—</p></div>
-      <div class="card kpi" title="공식 상태가 지연·점검·장애인 서비스 수 (13곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic warnc"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></svg>위험 이벤트</p><p class="kv pink" id="kRisk">—</p></div>
-      <div class="card kpi" title="공식 상태가 일부·중대 장애인 서비스 수 (13곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic pinkc"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>고위험 알림</p><p class="kv pink" id="kBad">—</p></div>
+      <div class="card kpi" title="공식 상태가 지연·점검·장애인 서비스 수 (17곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic warnc"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></svg>위험 이벤트</p><p class="kv pink" id="kRisk">—</p></div>
+      <div class="card kpi" title="공식 상태가 일부·중대 장애인 서비스 수 (17곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic pinkc"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>고위험 알림</p><p class="kv pink" id="kBad">—</p></div>
       <div class="card kpi" title="미해결 장애 중 조치 후 모니터링(monitoring) 단계인 건수"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic okc"><circle cx="12" cy="12" r="10" fill="#3df59a" stroke="none"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#062a1c" stroke-width="2.6"/></svg>조치 완료</p><p class="kv" id="kDone">—</p></div>
-      <div class="card kpi narrow" title="공식 상태가 정상인 서비스 비율 (13곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M5 20v-6M10 20V9M15 20V5M20 20v-9" stroke-width="3"/></svg>가용성</p><p class="kv mid" id="kAvail">—</p></div>
+      <div class="card kpi narrow" title="공식 상태가 정상인 서비스 비율 (17곳 중)"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M5 20v-6M10 20V9M15 20V5M20 20v-9" stroke-width="3"/></svg>가용성</p><p class="kv mid" id="kAvail">—</p></div>
       <div class="card kpi" title="공식 상태 정상 / 주의 서비스 수"><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>서비스 현황</p><p class="kv small" id="kSvc">조회 중</p></div>
       <div class="card kpi opcard"><div><p class="kh"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>운영자 · 센터장</p><p class="kv small" id="kOp">조회 중</p></div>
         <button class="refresh" id="refresh" type="button" aria-label="내역 조회 — 지금 다시 조회하고 일별 내역 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>내역 조회</span></button></div>
@@ -63,7 +63,7 @@
         <div><p>단위: <b>건 (미해결 장애 수)</b></p><p>기준 시간대: <b>Asia/Seoul</b></p><p>어제 대비: <b id="kDelta">—</b></p><p>저장: <b id="storeState">확인 중</b></p></div>
         <div><p>출처 시각: <b id="sourceTime">—</b></p><p>마지막 정상값: <b id="lastValue">—</b></p><p>상태: <b id="liveState" aria-live="polite">조회 중</b></p></div>
       </div>
-      <p class="footline"><b>나만 안 되는 거야?</b> — 공식 상태 페이지(GitHub · Vercel · Discord · Cloudflare · Epic Games · 카카오(카카오톡 API) · ChatGPT(OpenAI) · Notion · Zoom · Dropbox · Atlassian · 1Password · Netlify)의 공개 API 값만 표시합니다. 장애 시뮬레이션은 공식 합성 시험 자료로만 동작하며 실제 기록과 분리됩니다. 개인정보·광고 문구를 포함하지 않습니다.</p>
+      <p class="footline"><b>나만 안 되는 거야?</b> — 공식 상태 페이지(GitHub · Vercel · Discord · Cloudflare · Epic Games · 카카오(카카오톡 API) · ChatGPT(OpenAI) · Notion · Zoom · Dropbox · Atlassian · 1Password · Netlify · Twitch · Guilded · LastPass · Proton)의 공개 API 값만 표시합니다. 장애 시뮬레이션은 공식 합성 시험 자료로만 동작하며 실제 기록과 분리됩니다. 개인정보·광고 문구를 포함하지 않습니다.</p>
     </section>
   </div>
 </main>
@@ -75,6 +75,6 @@
 </dialog>
 
 <script src="/t04-core.js"></script>
-<script src="/app.js?v=20261209x"></script>
+<script src="/app.js?v=20261209y"></script>
 </body>
 </html>
