@@ -38,7 +38,7 @@
     { key: 'cloud', cut: [1175, 90, 1430, 279], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
     { key: 'dev', cut: [265, 295, 595, 505], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
     { key: 'sec', cut: [1180, 295, 1502, 507], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', cut: [780, 140, 1010, 365], name: '센터장', ids: [0, 1, 2, 3, 4], box: [755, 23, 1094, 355], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
@@ -51,7 +51,14 @@
     const bw = x2 - x1, bh = y2 - y1, [cx1, cy1, cx2, cy2] = c.cut;
     const cut = el('img', { class: 'cut', src: '/cut/' + c.key + '.webp', alt: '', 'aria-hidden': 'true', draggable: 'false' });
     Object.assign(cut.style, { left: ((cx1 - x1) / bw * 100) + '%', top: ((cy1 - y1) / bh * 100) + '%', width: ((cx2 - cx1) / bw * 100) + '%', height: ((cy2 - cy1) / bh * 100) + '%' });
-    b.append(cut);
+    if (c.cutOutside) {
+      // 센터장은 무대까지 함께 빛나도록 넓게 오려 낸 그림을 버튼 밖(그림 위)에 둔다
+      cut.className = 'bubglow cut-' + c.key;
+      Object.assign(cut.style, { left: pct(cx1, W), top: pct(cy1, H), width: pct(cx2 - cx1, W), height: pct(cy2 - cy1, H) });
+      $('spots').before(cut);
+    } else b.append(cut);
+    // 센터장 클릭 영역: 위는 말풍선·센터장, 아래는 넓은 무대 모양
+    if (c.shape) b.style.clipPath = 'polygon(' + c.shape.map(([px, py]) => ((px - x1) / bw * 100).toFixed(2) + '% ' + ((py - y1) / bh * 100).toFixed(2) + '%').join(',') + ')';
     b.dataset.key = c.key;
     $('spots').append(b);
     $('mobileNav').append(el('button', { type: 'button', text: c.name, onclick: () => openChar(c) }));
