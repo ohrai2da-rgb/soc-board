@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_TESTSTORE_fakesecret';
+process.env.BLOB_READ_WRITE_TOKEN = 'faketoken_ci_test_teststore';
 const blobs = new Map();
 let upstream = { status: 200, body: { page: { updated_at: '2026-12-10T01:00:00.000Z' }, incidents: [{ id: 'a', status: 'investigating' }] } };
 let now = Date.parse('2026-12-10T03:00:00.000Z');

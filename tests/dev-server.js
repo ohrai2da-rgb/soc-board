@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const port = Number(process.argv[2] || 4173);
 const mode = process.argv[3] || 'normal';
-process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_LOCAL_devonly';
+process.env.BLOB_READ_WRITE_TOKEN = 'faketoken_local_dev_devstore';
 const blobs = new Map();
 const realFetch = global.fetch;
 const seed = (p, v) => blobs.set(p, JSON.stringify(v));
