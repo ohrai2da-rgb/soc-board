@@ -1,5 +1,5 @@
 /* 나만 안 되는 거야? — 화면 동작
- * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 5곳 상태)
+ * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 6곳 상태)
  * 실험실: 공식 fixture 9개를 t04-core.js의 같은 정규화·저장 함수로 재생 (메모리 안에서만, 실제 기록과 분리)
  * 기존 브라우저 기록(localStorage 'soc-real-v1')은 읽기만 한다. 쓰기·삭제하지 않는다.
  */
@@ -19,13 +19,14 @@
     return n;
   };
 
-  /* ---------------- 서비스 5곳 (기존 /api/status 그대로) ---------------- */
+  /* ---------------- 서비스 6곳 (/api/status: Statuspage 5곳 + 카카오 API 상태) ---------------- */
   const SERVICES = [
     { name: 'GitHub', url: 'https://www.githubstatus.com' },
     { name: 'Vercel', url: 'https://www.vercel-status.com' },
     { name: 'Discord', url: 'https://discordstatus.com' },
     { name: 'Cloudflare', url: 'https://www.cloudflarestatus.com' },
-    { name: 'Epic Games', url: 'https://status.epicgames.com' }
+    { name: 'Epic Games', url: 'https://status.epicgames.com' },
+    { name: '카카오톡(카카오 API)', url: 'https://developers.kakao.com/status' }
   ];
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
   const IND = { none: ['good', '정상'], minor: ['warn', '일부 지연'], major: ['bad', '일부 장애'], critical: ['bad', '중대 장애'], maintenance: ['warn', '점검 중'] };
@@ -34,11 +35,11 @@
   const W = 1774, H = 529;
   const CHARS = [
     { key: 'game', cut: [340, 93, 564, 288], name: '게임', ids: [4], box: [330, 49, 556, 271], text: '게임 서비스 담당 — Epic Games 공식 상태를 봅니다.' },
-    { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2], box: [560, 64, 756, 287], text: '메신저 담당 — Discord 공식 상태를 봅니다.' },
+    { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2, 5], box: [560, 64, 756, 287], text: '메신저 담당 — Discord와 카카오톡(카카오 로그인·메시지 API) 공식 상태를 봅니다.' },
     { key: 'cloud', cut: [1176, 88, 1402, 270], name: '클라우드', ids: [1, 3], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel과 Cloudflare 공식 상태를 봅니다.' },
     { key: 'dev', cut: [266, 300, 587, 510], name: '개발', ids: [0, 1], box: [275, 259, 582, 495], text: '개발 담당 — GitHub와 Vercel 공식 상태를 봅니다.' },
     { key: 'sec', cut: [1180, 300, 1490, 510], name: '인터넷·보안', ids: [3], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare 공식 상태와 미해결 장애 수를 봅니다.', live: true },
-    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 다섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4, 5], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 여섯 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
@@ -130,12 +131,12 @@
   }
   function paintServices() {
     const n = (s) => svc.filter((x) => x.state === s).length;
-    const good = n('good'), warn = n('warn'), bad = n('bad'), unk = 5 - good - warn - bad;
-    $('kUnknown').textContent = unk;
-    const withUnit = (n) => (unk === 5 ? ['—'] : [String(n), el('span', { class: 'unit', text: '건' })]);
+    const good = n('good'), warn = n('warn'), bad = n('bad'), total = SERVICES.length, unk = total - good - warn - bad;
+    $('kUnknown').textContent = unk + '곳';
+    const withUnit = (n) => (unk === total ? ['—'] : [String(n), el('span', { class: 'unit', text: '건' })]);
     $('kBad').replaceChildren(...withUnit(bad));
     $('kRisk').replaceChildren(...withUnit(warn + bad));
-    $('kAvail').textContent = unk === 5 ? '—' : Math.round(good / 5 * 100) + '%';
+    $('kAvail').textContent = unk === total ? '—' : Math.round(good / SERVICES.length * 100) + '%';
     $('kSvc').textContent = '정상 ' + good + ' / 주의 ' + (warn + bad);
     paintBadges();
   }
@@ -473,23 +474,23 @@
         srcNote('원천: ' + T.LIVE.source_url + ' · 값 = incidents 개수 · 단위 건 · 기준 시간대 Asia/Seoul · 출처 시각 ' + fmt(h && h.source) + ' · 조회 시각 ' + fmt(h && h.fetched))];
     } },
     { title: '위험 이벤트 — 주의가 필요한 서비스', body: () => [
-      el('p', { text: '5개 서비스 중 공식 상태가 「일부 지연·점검 중·일부 장애·중대 장애」인 곳의 수예요. 정상이 아닌 곳을 모두 세요.' }),
+      el('p', { text: '6개 서비스 중 공식 상태가 「일부 지연·점검 중·일부 장애·중대 장애」인 곳의 수예요. 정상이 아닌 곳을 모두 세요.' }),
       svcTable((x) => x.v.state === 'warn' || x.v.state === 'bad'),
       srcNote('공식 표시값(indicator) 기준: minor·maintenance → 주의, major·critical → 장애')] },
     { title: '고위험 알림 — 장애 중인 서비스', body: () => [
-      el('p', { text: '5개 서비스 중 공식 상태가 「일부 장애(major)」 또는 「중대 장애(critical)」인 곳만 세요. 위험 이벤트 가운데 더 심각한 경우예요.' }),
+      el('p', { text: '6개 서비스 중 공식 상태가 「일부 장애(major)」 또는 「중대 장애(critical)」인 곳만 세요. 위험 이벤트 가운데 더 심각한 경우예요.' }),
       svcTable((x) => x.v.state === 'bad')] },
     { title: '조치 완료 — 조치 후 모니터링 단계', body: () => [
       el('p', { text: 'Cloudflare 미해결 장애 가운데, 조치를 마치고 정상인지 지켜보는 「monitoring」 단계에 있는 건수예요. 완전히 해결되면 미해결 목록에서 빠져요.' }),
       incidentsTable(true)] },
     { title: '가용성 — 정상 서비스 비율', body: () => {
       const good = svc.filter((x) => x.state === 'good').length;
-      return [el('p', {}, '5개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / 5 * 100) + '%' })),
+      return [el('p', {}, '6개 서비스 중 공식 상태가 정상인 곳 ', el('b', { text: good + '곳' }), ' → ', el('b', { text: Math.round(good / SERVICES.length * 100) + '%' })),
         el('p', { class: 'note', text: '계산: 정상 서비스 수 ÷ 5 × 100. 공식 상태 페이지의 「가동률(uptime)」 수치가 아니라, 지금 이 순간 정상인 서비스의 비율이에요.' }),
         svcTable()];
     } },
     { title: '서비스 현황 — 정상 / 주의', body: () => [
-      el('p', { text: '5개 서비스를 정상과 주의(지연·점검·장애)로 나눈 개수예요. 아래에서 서비스마다 공식 상태와 설명을 볼 수 있어요.' }), svcTable()] },
+      el('p', { text: '6개 서비스를 정상과 주의(지연·점검·장애)로 나눈 개수예요. 아래에서 서비스마다 공식 상태와 설명을 볼 수 있어요.' }), svcTable()] },
     { title: '운영자 · 센터장 — 지금 데이터 상태', body: () => {
       const st = liveStatus;
       return [el('p', {}, '지금 상태 ', st ? el('span', { class: 'chip ' + st.freshness, text: st.freshness + ' · ' + st.error_code }) : '조회 중'),

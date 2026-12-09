@@ -22,6 +22,9 @@ global.fetch = async (url, opts = {}) => {
   }
   if (u.hostname.endsWith('.private.blob.vercel-storage.com')) { const p = u.pathname.slice(1); return blobs.has(p) ? res(200, JSON.parse(blobs.get(p))) : res(404, {}); }
   if (u.hostname === 'vercel.com') { blobs.set(u.searchParams.get('pathname'), opts.body); return res(200, {}); }
+  if (u.hostname === 'api-status.kakao.com') {
+    return res(200, { updatedAt: new Date().toISOString(), statuses: [{ productId: 'login', productName: '카카오 로그인', status: 'GREEN' }, { productId: 'talk-message', productName: '카카오톡 메시지', status: 'GREEN' }] });
+  }
   if (/status/.test(u.hostname)) {
     const ind = u.hostname.includes('cloudflare') ? 'minor' : 'none';
     return res(200, { page: { updated_at: new Date().toISOString() }, status: { indicator: ind, description: ind === 'none' ? 'All Systems Operational' : 'Minor Service Outage' } });

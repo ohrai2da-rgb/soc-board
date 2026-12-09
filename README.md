@@ -5,7 +5,7 @@ SKT ALEPH 과제 T04 「오늘의 진짜 정보판 — 데이터가 안 올 때�
 - 결과물: https://soc-board.vercel.app
 - 실제 값: Cloudflare 공식 상태 API의 **미해결 장애 수** (`incidents.length`, 단위 `건`, 기준 시간대 `Asia/Seoul`)
   - 원천: https://www.cloudflarestatus.com/api/v2/incidents/unresolved.json (공개, 인증키 없음, 개인정보 없음)
-- 서비스 상태 5곳: GitHub · Vercel · Discord · Cloudflare · Epic Games 공식 `status.json`
+- 서비스 상태 6곳: GitHub · Vercel · Discord · Cloudflare · Epic Games 공식 `status.json` + 카카오 공식 API 상태(`api-status.kakao.com/api/health/current`, 카카오톡 앱 자체가 아니라 카카오 로그인·메시지 등 API 기능 상태)
 
 ## 구조
 
@@ -26,10 +26,10 @@ SKT ALEPH 과제 T04 「오늘의 진짜 정보판 — 데이터가 안 올 때�
 | 카드 | 값 |
 |---|---|
 | 신규 이벤트 | Cloudflare 미해결 장애 수 (`incidents.length`) |
-| 위험 이벤트 | 5곳 중 공식 상태가 지연·점검·장애인 서비스 수 |
-| 고위험 알림 | 5곳 중 일부·중대 장애 서비스 수 |
+| 위험 이벤트 | 6곳 중 공식 상태가 지연·점검·장애인 서비스 수 |
+| 고위험 알림 | 6곳 중 일부·중대 장애 서비스 수 |
 | 조치 완료 | 미해결 장애 중 `monitoring`(조치 후 모니터링) 단계 건수 |
-| 가용성 | 5곳 중 정상 서비스 비율 |
+| 가용성 | 6곳 중 정상 서비스 비율 |
 | 서비스 현황 | 정상 / 주의 서비스 수 |
 | 운영자 | 실제 조회 신선도 (정상 운영 = fresh, 오래된 값 = stale) |
 
