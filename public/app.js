@@ -33,7 +33,7 @@
     { name: 'Dropbox', url: 'https://status.dropbox.com' },
     { name: 'Atlassian (Jira·Trello)', url: 'https://status.atlassian.com' },
     { name: '1Password', url: 'https://status.1password.com' },
-    { name: 'Bitwarden', url: 'https://bitwarden.statuspage.io' },
+    { name: 'Bitwarden', url: 'https://status.bitwarden.com' },
     { name: 'Netlify', url: 'https://www.netlifystatus.com' }
   ];
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
