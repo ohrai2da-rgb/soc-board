@@ -1,5 +1,5 @@
 /* 나만 안 되는 거야? — 화면 동작
- * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 13곳 상태)
+ * 실제 값: /api/live(조회+저장), /api/records(공용 일별 기록), /api/status(서비스 12곳 상태)
  * 실험실: 공식 fixture 9개를 t04-core.js의 같은 정규화·저장 함수로 재생 (메모리 안에서만, 실제 기록과 분리)
  * 기존 브라우저 기록(localStorage 'soc-real-v1')은 읽기만 한다. 쓰기·삭제하지 않는다.
  */
@@ -19,7 +19,7 @@
     return n;
   };
 
-  /* ---------------- 서비스 13곳 (/api/status: Statuspage 12곳 + 카카오 API 상태) ---------------- */
+  /* ---------------- 서비스 12곳 (/api/status: Statuspage 11곳 + 카카오 API 상태) ---------------- */
   const SERVICES = [
     { name: 'GitHub', url: 'https://www.githubstatus.com' },
     { name: 'Vercel', url: 'https://www.vercel-status.com' },
@@ -32,7 +32,6 @@
     { name: 'Zoom', url: 'https://status.zoom.us' },
     { name: 'Dropbox', url: 'https://status.dropbox.com' },
     { name: 'Atlassian (Jira·Trello)', url: 'https://status.atlassian.com' },
-    { name: 'Fastly', url: 'https://www.fastlystatus.com' },
     { name: '1Password', url: 'https://status.1password.com' }
   ];
   const svc = SERVICES.map(() => ({ state: 'muted', label: '조회 중', desc: '', updated: null }));
@@ -45,8 +44,8 @@
     { key: 'msg', cut: [553, 110, 777, 300], name: '메신저', ids: [2, 5, 8], box: [560, 64, 756, 287], text: '메신저 담당 — Discord, 카카오톡(카카오 로그인·메시지 API), Zoom 공식 상태를 봅니다.' },
     { key: 'cloud', cut: [1176, 88, 1402, 270], name: '클라우드', ids: [1, 3, 9, 10], box: [1185, 51, 1426, 269], text: '클라우드 담당 — Vercel, Cloudflare, Dropbox, Atlassian(Jira·Trello) 공식 상태를 봅니다.' },
     { key: 'dev', cut: [266, 300, 587, 510], name: '개발', ids: [0, 1, 6, 7], box: [275, 259, 582, 495], text: '개발 담당 — GitHub, Vercel, ChatGPT(OpenAI), Notion 공식 상태를 봅니다.' },
-    { key: 'sec', cut: [1180, 300, 1490, 510], name: '인터넷·보안', ids: [3, 11, 12], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare(미해결 장애 수 포함), Fastly, 1Password 공식 상태를 봅니다.', live: true },
-    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 열세 서비스의 공식 상태를 한눈에 봅니다.', live: true }
+    { key: 'sec', cut: [1180, 300, 1490, 510], name: '인터넷·보안', ids: [3, 11], box: [1190, 259, 1492, 497], text: '인터넷·보안 담당 — Cloudflare(미해결 장애 수 포함)와 1Password 공식 상태를 봅니다.', live: true },
+    { key: 'chief', cut: [620, 130, 1160, 529], cutOutside: true, name: '센터장', ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], box: [650, 4, 1140, 466], shape: [[755, 4], [1094, 4], [1094, 250], [1140, 250], [1140, 466], [650, 466], [650, 250], [755, 250]], text: '센터장 — 오늘 열두 서비스의 공식 상태를 한눈에 봅니다.', live: true }
   ];
   const pct = (v, total) => (v / total * 100).toFixed(3) + '%';
   const badges = {};
